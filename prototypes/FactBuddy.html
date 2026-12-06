@@ -1,0 +1,3541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>知乎清醒搭子 · FactBuddy</title>
+  <style>
+    /* ========================================================================
+       1. Design Tokens & Editorial Reset (暖石纸面 · 朱红审阅笔)
+       ======================================================================== */
+    :root {
+      --bg-desk: #F3F0EA;
+      --bg-panel: #F8F6F1;
+      --bg-paper: #FFFEFC;
+      --ink-primary: #1F1D1A;
+      --ink-body: #2A2723;
+      --ink-secondary: #6B655D;
+      --ink-muted: #938C82;
+      --border: #E5E0D5;
+      --border-soft: #E8E2D8;
+      --vermilion: #C43C29;
+      --vermilion-hover: #A93221;
+      --vermilion-wash: rgba(196, 60, 41, 0.09);
+      --sand-bg: #EBE4D6;
+      --sand-line: #D4C9B5;
+      --user-bubble: #ECE7DD;
+      --sage: #2C6E49;
+      --sage-wash: rgba(44, 110, 73, 0.09);
+      --paper-shadow: 0 1px 2px rgba(31, 29, 26, 0.03), 0 12px 32px rgba(31, 29, 26, 0.045);
+      --font-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg-desk);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ========================================================================
+       2. Custom Ultra-Thin 5px Scrollbars (.paper-scroll)
+       ======================================================================== */
+    .paper-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+    }
+
+    .paper-scroll:hover {
+      scrollbar-color: #CFC7B8 transparent;
+    }
+
+    .paper-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    .paper-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .paper-scroll::-webkit-scrollbar-thumb {
+      background-color: transparent;
+      border-radius: 999px;
+      transition: background-color 180ms var(--ease-out);
+    }
+
+    .paper-scroll:hover::-webkit-scrollbar-thumb {
+      background-color: #CFC7B8;
+    }
+
+    .paper-scroll::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    /* ========================================================================
+       3. Copy -> Check Cross-Fade Icon
+       ======================================================================== */
+    .copy-stack {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+
+    .copy-stack svg {
+      position: absolute;
+      inset: 0;
+      transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out), filter 240ms var(--ease-out);
+    }
+
+    .copy-stack .ic-copy {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+
+    .copy-stack .ic-check {
+      opacity: 0;
+      transform: scale(0.25);
+      filter: blur(4px);
+    }
+
+    .is-copied .copy-stack .ic-copy {
+      opacity: 0;
+      transform: scale(0.25);
+      filter: blur(4px);
+    }
+
+    .is-copied .copy-stack .ic-check {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+
+    /* ========================================================================
+       4. App Shell & Minimalist Top Bar (56px, Center Empty)
+       ======================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+    }
+
+    .top-bar {
+      height: 56px;
+      flex-shrink: 0;
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      z-index: 30;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      letter-spacing: 0.01em;
+    }
+
+    .brand-sep,
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* THE ONLY Left-Pane Collapse/Expand Toggle Button */
+    .left-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 40px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 140ms ease-out;
+    }
+
+    .left-toggle-btn:hover {
+      background-color: rgba(31, 29, 26, 0.05);
+      color: var(--ink-primary);
+    }
+
+    .left-toggle-btn:active {
+      transform: scale(0.96);
+    }
+
+    .left-toggle-btn.is-collapsed-hint {
+      border-color: var(--border);
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      padding: 0 12px 0 10px;
+    }
+
+    .left-toggle-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-width 240ms var(--ease-editorial), opacity 200ms var(--ease-out);
+    }
+
+    .left-toggle-btn.is-collapsed-hint .left-toggle-hint {
+      max-width: 120px;
+      opacity: 1;
+    }
+
+    .vermilion-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--vermilion);
+      flex-shrink: 0;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 140ms ease-out;
+    }
+
+    .top-btn:hover {
+      background-color: rgba(31, 29, 26, 0.05);
+      color: var(--ink-primary);
+    }
+
+    .top-btn:active {
+      transform: scale(0.96);
+    }
+
+    .top-btn-new {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    .top-btn-chat.is-open {
+      color: var(--vermilion);
+      border-color: rgba(196, 60, 41, 0.28);
+      background-color: var(--vermilion-wash);
+      font-weight: 500;
+    }
+
+    .chat-active-dot {
+      display: none;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--vermilion);
+    }
+
+    .top-btn-chat.is-open .chat-active-dot {
+      display: inline-block;
+    }
+
+    /* ========================================================================
+       5. Dynamic 4-State Horizontal Workspace
+       ======================================================================== */
+    .workspace {
+      position: relative;
+      flex: 1;
+      height: calc(100vh - 56px);
+      min-height: 0;
+      display: flex;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* ------------------------------------------------------------------------
+       A. Left Verdict Pane (NO collapse button inside, NO bottom input box)
+       ------------------------------------------------------------------------ */
+    .left-pane {
+      width: 38%;
+      min-width: 340px;
+      max-width: 480px;
+      flex-shrink: 0;
+      height: 100%;
+      background-color: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      opacity: 1;
+      overflow: hidden;
+      transition: width 280ms var(--ease-editorial), min-width 280ms var(--ease-editorial), max-width 280ms var(--ease-editorial), opacity 220ms var(--ease-out);
+    }
+
+    .workspace.right-open .left-pane {
+      width: 30%;
+      min-width: 310px;
+      max-width: 400px;
+    }
+
+    .workspace.left-collapsed .left-pane,
+    .workspace.compose-mode .left-pane {
+      width: 0;
+      min-width: 0;
+      max-width: 0;
+      opacity: 0;
+      border-right: none;
+      pointer-events: none;
+    }
+
+    .left-pane-inner {
+      width: 100%;
+      min-width: 310px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .verdict-header {
+      padding: 22px 24px 18px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .verdict-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .verdict-eyebrow {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--vermilion);
+      letter-spacing: 0.1em;
+    }
+
+    .risk-badge {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--vermilion);
+      background-color: var(--vermilion-wash);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .verdict-headline {
+      margin-top: 11px;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--ink-primary);
+      text-wrap: balance;
+    }
+
+    .verdict-action-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+    }
+
+    .copy-all-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-paper);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms ease-out;
+    }
+
+    .copy-all-btn:hover {
+      border-color: #CFC8BC;
+      background-color: #FFFFFF;
+    }
+
+    .copy-all-btn:active {
+      transform: scale(0.96);
+    }
+
+    .copy-all-btn.is-copied {
+      color: var(--sage);
+      border-color: rgba(44, 110, 73, 0.3);
+      background-color: var(--sage-wash);
+    }
+
+    /* Accordion Breakdown List */
+    .accordion-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 0 24px 44px;
+    }
+
+    .acc-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .acc-item.is-flash {
+      animation: archiveFlash 900ms var(--ease-out);
+    }
+
+    @keyframes archiveFlash {
+      0% { background-color: rgba(196, 60, 41, 0.11); }
+      100% { background-color: transparent; }
+    }
+
+    .acc-trigger-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .acc-trigger {
+      flex: 1;
+      min-width: 0;
+      padding: 15px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .acc-trigger-left {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .acc-num {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+      transition: color 180ms var(--ease-out);
+    }
+
+    .acc-item.is-open .acc-num {
+      color: var(--vermilion);
+    }
+
+    .acc-num-arch {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background-color: rgba(31, 29, 26, 0.06);
+      padding: 1px 5px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .acc-item.is-open .acc-num-arch {
+      color: var(--vermilion);
+      background-color: var(--vermilion-wash);
+    }
+
+    .acc-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .acc-title {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      flex-shrink: 0;
+    }
+
+    .acc-item.is-open .acc-title {
+      font-weight: 600;
+    }
+
+    .acc-excerpt {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .acc-item.is-open .acc-excerpt {
+      display: none;
+    }
+
+    .acc-chevron {
+      color: var(--ink-muted);
+      display: inline-flex;
+      flex-shrink: 0;
+      transition: transform 240ms var(--ease-editorial), color 180ms var(--ease-out);
+    }
+
+    .acc-item.is-open .acc-chevron {
+      transform: rotate(180deg);
+      color: var(--ink-primary);
+    }
+
+    .acc-remove-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      opacity: 0;
+      flex-shrink: 0;
+      transition: opacity 150ms var(--ease-out), background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 140ms ease-out;
+    }
+
+    .acc-item:hover .acc-remove-btn,
+    .acc-item:focus-within .acc-remove-btn {
+      opacity: 1;
+    }
+
+    .acc-remove-btn:hover {
+      background-color: var(--vermilion-wash);
+      color: var(--vermilion);
+    }
+
+    .acc-remove-btn:active {
+      transform: scale(0.96);
+    }
+
+    .acc-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 260ms var(--ease-editorial), opacity 220ms var(--ease-out);
+    }
+
+    .acc-item.is-open .acc-collapse {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .acc-collapse-inner {
+      overflow: hidden;
+    }
+
+    .acc-body {
+      padding: 0 0 20px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Layer 1: Truth Breakdown */
+    .acc-truth {
+      font-size: 14px;
+      line-height: 1.72;
+      color: var(--ink-secondary);
+      text-wrap: pretty;
+    }
+
+    /* Layer 2: Pure Sendable Counter-Script */
+    .script-box {
+      background-color: var(--bg-paper);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .script-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .script-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .copy-script-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms ease-out;
+    }
+
+    .copy-script-btn:hover {
+      background-color: var(--bg-desk);
+      color: var(--ink-primary);
+    }
+
+    .copy-script-btn:active {
+      transform: scale(0.96);
+    }
+
+    .copy-script-btn.is-copied {
+      color: var(--sage);
+      background-color: var(--sage-wash);
+    }
+
+    .script-text {
+      margin-top: 7px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--ink-primary);
+      user-select: text;
+      text-wrap: pretty;
+    }
+
+    /* Layer 3: Inline Zhihu Source Toggle */
+    .source-wrap {
+      padding-top: 2px;
+    }
+
+    .source-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      text-align: left;
+      transition: color 160ms var(--ease-out);
+    }
+
+    .source-toggle:hover {
+      color: var(--ink-primary);
+    }
+
+    .source-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 240ms var(--ease-editorial), opacity 200ms var(--ease-out);
+    }
+
+    .source-wrap.is-open .source-collapse {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .source-collapse-inner {
+      overflow: hidden;
+    }
+
+    .source-quote {
+      margin-top: 8px;
+      padding-left: 12px;
+      border-left: 2px solid var(--sand-line);
+      font-size: 12.5px;
+      line-height: 1.68;
+      color: var(--ink-secondary);
+      text-wrap: pretty;
+    }
+
+    /* Archived Follow-up Section (追问补充) */
+    .archived-section-head {
+      margin-top: 20px;
+      padding: 12px 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .arch-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .arch-link-btn {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      transition: color 150ms var(--ease-out);
+    }
+
+    .arch-link-btn:hover {
+      color: var(--vermilion);
+    }
+
+    /* ------------------------------------------------------------------------
+       B. Center Paper Pane (#F3F0EA desk + #FFFEFC paper sheet)
+       ------------------------------------------------------------------------ */
+    .center-pane {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      background-color: var(--bg-desk);
+      overflow-y: auto;
+      padding: 32px 28px 64px;
+      transition: padding 280ms var(--ease-editorial);
+    }
+
+    .workspace.right-open .center-pane {
+      padding: 28px 20px 56px;
+    }
+
+    .paper-sheet {
+      position: relative;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      background-color: var(--bg-paper);
+      border-radius: 6px;
+      box-shadow: var(--paper-shadow);
+      padding: 44px 48px;
+      overflow: hidden;
+      transition: padding 280ms var(--ease-editorial);
+    }
+
+    .workspace.right-open .paper-sheet {
+      padding: 34px 36px;
+    }
+
+    .paper-sheet.is-dragover {
+      box-shadow: 0 0 0 1.5px var(--vermilion), 0 12px 32px rgba(196, 60, 41, 0.08);
+    }
+
+    /* Scanning Overlay */
+    .scan-overlay {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(255, 254, 252, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 15;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    .paper-sheet.is-scanning .scan-overlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .scan-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--vermilion) 20%, var(--vermilion) 80%, transparent);
+      box-shadow: 0 2px 14px rgba(196, 60, 41, 0.35);
+    }
+
+    .paper-sheet.is-scanning .scan-beam {
+      animation: scanGlide 1.4s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+    }
+
+    @keyframes scanGlide {
+      0% { top: 0%; opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    .scan-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 20px 26px;
+      border-radius: 8px;
+      background-color: var(--bg-paper);
+      border: 1px solid var(--border);
+    }
+
+    .scan-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      transition: color 200ms var(--ease-out);
+    }
+
+    .scan-step.is-active {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    .scan-step.is-done {
+      color: var(--sage);
+    }
+
+    .scan-step-num {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--vermilion);
+    }
+
+    .paper-meta-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .paper-scene-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .subtle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms ease-out;
+    }
+
+    .subtle-btn:hover {
+      background-color: var(--bg-desk);
+      color: var(--ink-primary);
+    }
+
+    .subtle-btn:active {
+      transform: scale(0.96);
+    }
+
+    .paper-title {
+      margin-top: 10px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--ink-primary);
+      text-wrap: balance;
+    }
+
+    .paper-body {
+      margin-top: 24px;
+      font-size: 16px;
+      line-height: 1.95;
+      color: var(--ink-body);
+      white-space: pre-wrap;
+      word-break: break-word;
+      text-wrap: pretty;
+    }
+
+    /* Editorial Trap Spans: Sand Underline -> Vermilion Red Pen */
+    .trap-span {
+      position: relative;
+      cursor: pointer;
+      border-radius: 2px;
+      padding: 1px 0;
+      background-color: transparent;
+      border-bottom: 2px solid var(--sand-line);
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+
+    .trap-span:hover {
+      background-color: rgba(235, 228, 214, 0.55);
+      border-bottom-color: rgba(196, 60, 41, 0.45);
+    }
+
+    .trap-badge {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      margin-right: 4px;
+      padding: 0 4px;
+      height: 15px;
+      vertical-align: 2px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1;
+      background-color: var(--vermilion);
+      color: #FFFEFC;
+    }
+
+    .trap-span.is-active {
+      background-color: var(--vermilion-wash);
+      border-bottom-color: transparent;
+    }
+
+    .trap-span.is-active .trap-badge {
+      display: inline-flex;
+    }
+
+    .trap-span.is-active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2px;
+      background-color: var(--vermilion);
+      transform-origin: left center;
+      animation: drawRedPen 260ms var(--ease-editorial) forwards;
+    }
+
+    @keyframes drawRedPen {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .trap-span.is-halo {
+      animation: inkPulse 750ms var(--ease-out);
+    }
+
+    @keyframes inkPulse {
+      0% { background-color: rgba(196, 60, 41, 0.26); }
+      100% { background-color: var(--vermilion-wash); }
+    }
+
+    .paper-footer {
+      margin-top: 34px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Compose / New Analysis View */
+    .compose-heading {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .compose-title-input {
+      width: 100%;
+      margin-top: 16px;
+      padding-bottom: 12px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      outline: none;
+      background: transparent;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .compose-title-input::placeholder,
+    .compose-textarea::placeholder {
+      color: #B2ABA0;
+    }
+
+    .compose-textarea {
+      width: 100%;
+      min-height: 300px;
+      margin-top: 16px;
+      border: none;
+      outline: none;
+      resize: vertical;
+      background: transparent;
+      font-size: 15.5px;
+      line-height: 1.95;
+      color: var(--ink-body);
+    }
+
+    .attach-bar {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background-color: var(--bg-desk);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .attach-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .attach-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 4px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .attach-name {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .attach-sub {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .compose-actions {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .compose-actions-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-attach {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 6px;
+      background-color: var(--bg-desk);
+      font-size: 13px;
+      color: var(--ink-primary);
+      transition: background-color 160ms var(--ease-out), transform 140ms ease-out;
+    }
+
+    .btn-attach:hover {
+      background-color: #E7E2D8;
+    }
+
+    .btn-attach:active {
+      transform: scale(0.96);
+    }
+
+    .btn-cancel {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms ease-out;
+    }
+
+    .btn-cancel:hover {
+      background-color: var(--bg-desk);
+      color: var(--ink-primary);
+    }
+
+    .btn-cancel:active {
+      transform: scale(0.96);
+    }
+
+    .btn-charcoal {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 18px;
+      border-radius: 6px;
+      background-color: var(--ink-primary);
+      color: #FFFEFC;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 160ms var(--ease-out), opacity 160ms var(--ease-out), transform 140ms ease-out;
+    }
+
+    .btn-charcoal:hover:not(:disabled) {
+      background-color: #36332E;
+    }
+
+    .btn-charcoal:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-charcoal:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* ------------------------------------------------------------------------
+       C. Right Pane (Independent Slide-out Chat)
+       ------------------------------------------------------------------------ */
+    .right-backdrop {
+      display: none;
+      position: fixed;
+      inset: 56px 0 0 0;
+      background-color: rgba(31, 29, 26, 0.18);
+      z-index: 39;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    .right-pane {
+      width: 0;
+      min-width: 0;
+      max-width: 440px;
+      flex-shrink: 0;
+      height: 100%;
+      background-color: var(--bg-panel);
+      border-left: none;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: width 280ms var(--ease-editorial), min-width 280ms var(--ease-editorial), opacity 220ms var(--ease-out);
+    }
+
+    .workspace.right-open .right-pane {
+      width: 29%;
+      min-width: 320px;
+      opacity: 1;
+      border-left: 1px solid var(--border);
+      pointer-events: auto;
+    }
+
+    .workspace.left-collapsed.right-open .right-pane {
+      width: 34%;
+      min-width: 340px;
+    }
+
+    .right-pane-inner {
+      width: 100%;
+      min-width: 320px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .chat-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .chat-header-meta {
+      min-width: 0;
+    }
+
+    .chat-title {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .chat-doc-sub {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .icon-ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms ease-out;
+    }
+
+    .icon-ghost-btn:hover {
+      background-color: rgba(31, 29, 26, 0.05);
+      color: var(--ink-primary);
+    }
+
+    .icon-ghost-btn:active {
+      transform: scale(0.96);
+    }
+
+    .chat-thread {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .chat-empty-intro {
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: var(--ink-secondary);
+      text-wrap: pretty;
+    }
+
+    .chat-inline-prompts {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .chat-inline-prompt {
+      width: 100%;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-primary);
+      transition: color 150ms var(--ease-out);
+    }
+
+    .chat-inline-prompt:hover {
+      color: var(--vermilion);
+    }
+
+    .chat-inline-prompt span:last-child {
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      max-width: 88%;
+      background-color: var(--user-bubble);
+      color: var(--ink-primary);
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg-assistant {
+      align-self: flex-start;
+      width: 100%;
+      padding: 2px 0 16px;
+      border-bottom: 1px solid var(--border);
+      transition: background-color 260ms var(--ease-out);
+    }
+
+    .msg-assistant.is-flash {
+      animation: archiveFlash 900ms var(--ease-out);
+    }
+
+    .msg-assistant-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .msg-assistant-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .msg-assistant-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+    }
+
+    .msg-assistant-body {
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: var(--ink-body);
+      white-space: pre-wrap;
+      word-break: break-word;
+      text-wrap: pretty;
+    }
+
+    .msg-assistant .script-box {
+      margin-top: 10px;
+    }
+
+    .msg-actions {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .archive-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      padding: 2px 0;
+      transition: color 160ms var(--ease-out), transform 140ms ease-out;
+    }
+
+    .archive-btn:hover {
+      color: var(--vermilion);
+    }
+
+    .archive-btn:active {
+      transform: scale(0.96);
+    }
+
+    .archive-btn.is-archived {
+      color: var(--sage);
+    }
+
+    .archive-btn.is-archived:hover {
+      color: var(--ink-primary);
+    }
+
+    .ref-link-btn {
+      font-size: 12px;
+      color: var(--ink-muted);
+      transition: color 150ms var(--ease-out);
+    }
+
+    .ref-link-btn:hover {
+      color: var(--vermilion);
+    }
+
+    .typing-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .typing-dots span {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background-color: var(--vermilion);
+      animation: dotPulse 1.1s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 160ms; }
+    .typing-dots span:nth-child(3) { animation-delay: 320ms; }
+
+    @keyframes dotPulse {
+      0%, 80%, 100% { opacity: 0.25; transform: scale(0.9); }
+      40% { opacity: 1; transform: scale(1.1); }
+    }
+
+    .chat-footer {
+      flex-shrink: 0;
+      border-top: 1px solid var(--border);
+      padding: 14px 16px;
+      background-color: var(--bg-panel);
+    }
+
+    .chat-form {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      background-color: var(--bg-paper);
+      border: 1px solid #DCD6CA;
+      border-radius: 8px;
+      padding: 8px 8px 8px 12px;
+      transition: border-color 160ms var(--ease-out);
+    }
+
+    .chat-form:focus-within {
+      border-color: #B5ADA0;
+    }
+
+    .chat-input {
+      flex: 1;
+      max-height: 108px;
+      min-height: 22px;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-primary);
+    }
+
+    .chat-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .chat-send-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--ink-primary);
+      color: #FFFEFC;
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease-out), opacity 160ms var(--ease-out), transform 140ms ease-out;
+    }
+
+    .chat-send-btn:hover:not(:disabled) {
+      background-color: #383530;
+    }
+
+    .chat-send-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .chat-send-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+    /* ========================================================================
+       6. Right Slide-out History Drawer & Toast
+       ======================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(31, 29, 26, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .history-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 340px;
+      max-width: 90vw;
+      z-index: 51;
+      background-color: var(--bg-paper);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 240ms var(--ease-editorial);
+    }
+
+    .history-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      height: 56px;
+      flex-shrink: 0;
+      padding: 0 14px 0 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .drawer-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-bottom: 24px;
+    }
+
+    .drawer-section-label {
+      padding: 16px 20px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .drawer-empty {
+      padding: 8px 20px 16px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item {
+      position: relative;
+      padding: 13px 16px 13px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-out);
+    }
+
+    .drawer-item:hover,
+    .drawer-item.is-active {
+      background-color: var(--bg-panel);
+    }
+
+    .drawer-item.is-active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2.5px;
+      background-color: var(--vermilion);
+    }
+
+    .drawer-item-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.4;
+    }
+
+    .drawer-item-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .drawer-item-meta {
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .drawer-del-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .drawer-del-btn:hover {
+      background-color: var(--vermilion-wash);
+      color: var(--vermilion);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translate(-50%, 14px);
+      background-color: var(--ink-primary);
+      color: #FFFEFC;
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ========================================================================
+       7. Responsive (< 1120px Right Chat Overlays) & Reduced Motion
+       ======================================================================== */
+    @media (max-width: 1119px) {
+      .workspace.right-open .left-pane {
+        width: 38%;
+        min-width: 320px;
+        max-width: 440px;
+      }
+
+      .right-backdrop {
+        display: block;
+      }
+
+      .workspace.right-open .right-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .right-pane {
+        position: fixed;
+        top: 56px;
+        right: 0;
+        bottom: 0;
+        width: min(380px, 92vw) !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        z-index: 40;
+        opacity: 1;
+        border-left: 1px solid var(--border);
+        box-shadow: -8px 0 28px rgba(31, 29, 26, 0.09);
+        transform: translateX(100%);
+        transition: transform 260ms var(--ease-editorial);
+      }
+
+      .workspace.right-open .right-pane {
+        transform: translateX(0);
+      }
+    }
+
+    @media (max-width: 780px) {
+      html, body {
+        overflow: auto;
+      }
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+      }
+      .top-bar {
+        padding: 0 12px;
+      }
+      .brand-sep, .brand-sub {
+        display: none;
+      }
+      .workspace {
+        height: auto;
+        flex-direction: column;
+        overflow: visible;
+      }
+      .left-pane {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .workspace.left-collapsed .left-pane,
+      .workspace.compose-mode .left-pane {
+        display: none;
+      }
+      .center-pane {
+        padding: 18px 12px 40px;
+      }
+      .paper-sheet {
+        padding: 24px 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. TOP BAR (56px, Center Completely Empty) -->
+    <header class="top-bar">
+      <div class="top-left">
+        <div class="brand">
+          <span class="brand-title">知乎清醒搭子</span>
+          <span class="brand-sep">/</span>
+          <span class="brand-sub">FactBuddy</span>
+        </div>
+
+        <button type="button" class="left-toggle-btn" id="toggleLeftBtn" title="收起左侧裁决" aria-label="收起或展开左侧裁决">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+          <span class="left-toggle-hint">
+            <span class="vermilion-dot" aria-hidden="true"></span>
+            <span class="tabular" id="leftToggleLabel">裁决 (4)</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="top-right">
+        <button type="button" class="top-btn top-btn-new" id="newCheckBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>新建检测</span>
+        </button>
+
+        <button type="button" class="top-btn" id="historyBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>历史记录</span>
+        </button>
+
+        <button type="button" class="top-btn top-btn-chat" id="toggleChatBtn" aria-expanded="false">
+          <span class="chat-active-dot" aria-hidden="true"></span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>问搭子</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. MAIN WORKSPACE (Gold Triangle: Left Verdict · Center Paper · Right Chat) -->
+    <div class="workspace" id="workspace">
+      <!-- A. LEFT PANE (NO collapse button inside, NO bottom input box) -->
+      <section class="left-pane" id="leftPane" aria-label="清醒裁决与拆解">
+        <div class="left-pane-inner">
+          <div class="verdict-header">
+            <div class="verdict-meta">
+              <span class="verdict-eyebrow">清醒裁决</span>
+              <span class="risk-badge" id="riskBadge">高危预警</span>
+            </div>
+            <h2 class="verdict-headline" id="verdictHeadline">典型低底薪画饼岗，工时边界、期权兑现与试用期福利均有硬伤，面试前先问死底线。</h2>
+            <div class="verdict-action-row">
+              <button type="button" class="copy-all-btn" id="copyAllBtn">
+                <span class="copy-stack">
+                  <svg class="ic-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <svg class="ic-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                </span>
+                <span class="tabular" id="copyAllLabel">复制全部 4 句追问</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="accordion-list paper-scroll" id="accordionList"></div>
+        </div>
+      </section>
+
+      <!-- B. CENTER PANE: Warm Stone Desk + Centered Paper Sheet -->
+      <main class="center-pane paper-scroll" id="centerPane">
+        <div class="paper-sheet" id="paperSheet">
+          <div class="scan-overlay" id="scanOverlay" aria-hidden="true">
+            <div class="scan-beam"></div>
+            <div class="scan-steps" id="scanSteps">
+              <div class="scan-step" data-step="0"><span class="scan-step-num tabular">1.</span><span>提取关键话术</span></div>
+              <div class="scan-step" data-step="1"><span class="scan-step-num tabular">2.</span><span>比对知乎避坑经验</span></div>
+              <div class="scan-step" data-step="2"><span class="scan-step-num tabular">3.</span><span>生成反杀提问</span></div>
+            </div>
+          </div>
+          <div id="paperContent"></div>
+        </div>
+      </main>
+
+      <!-- Narrow-viewport backdrop for right chat overlay -->
+      <div class="right-backdrop" id="rightBackdrop"></div>
+
+      <!-- C. RIGHT PANE: Slide-out "问搭子" Chat (ONLY chat input box on page) -->
+      <aside class="right-pane" id="rightPane" aria-label="问搭子">
+        <div class="right-pane-inner">
+          <div class="chat-header">
+            <div class="chat-header-meta">
+              <div class="chat-title">问搭子</div>
+              <div class="chat-doc-sub" id="chatDocSub">互联网初创公司「AI 产品经理」招聘启事</div>
+            </div>
+            <button type="button" class="icon-ghost-btn" id="closeChatBtn" title="收起问搭子" aria-label="收起问搭子">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="chat-thread paper-scroll" id="chatThread"></div>
+
+          <div class="chat-footer">
+            <form class="chat-form" id="chatForm">
+              <textarea class="chat-input paper-scroll" id="chatInput" rows="1" placeholder="接着问搭子，如：HR 说试用期不交社保怎么回？"></textarea>
+              <button type="submit" class="chat-send-btn" id="chatSendBtn" aria-label="发送" disabled>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- 3. RIGHT SLIDE-OUT HISTORY DRAWER -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="history-drawer" id="historyDrawer" aria-label="历史记录">
+    <div class="drawer-header">
+      <span class="drawer-title">历史记录</span>
+      <button type="button" class="icon-ghost-btn" id="closeDrawerBtn" aria-label="关闭历史记录">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body paper-scroll" id="drawerBody"></div>
+  </aside>
+
+  <!-- 4. NON-BLOCKING TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. Safe Helpers, Inline SVGs & LocalStorage Persistence
+         ====================================================================== */
+      const $ = (id) => document.getElementById(id);
+      const GEMINI_MODEL = 'gemini-3-flash-preview';
+      const STORAGE_DOCS_KEY = 'factbuddy_custom_docs_v5';
+      const STORAGE_META_KEY = 'factbuddy_doc_meta_v5'; // persists chats & archivedItems per docId
+
+      const COPY_STACK_HTML =
+        '<span class="copy-stack">' +
+          '<svg class="ic-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+          '<svg class="ic-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' +
+        '</span>';
+
+      const SVG = {
+        chevron: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+        edit: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+        image: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>',
+        trash: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
+        close: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+      };
+
+      function safeLoadJson(key, fallback) {
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            const raw = window.localStorage.getItem(key);
+            if (raw) return JSON.parse(raw);
+          }
+        } catch (e) {}
+        return fallback;
+      }
+
+      function safeSaveJson(key, val) {
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.setItem(key, JSON.stringify(val));
+          }
+        } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatStamp(ts) {
+        if (!ts) return '演示案例';
+        try {
+          const d = new Date(ts);
+          return pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+        } catch (e) {
+          return '自定义';
+        }
+      }
+
+      function copyToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('is-visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('is-visible');
+        }, 2300);
+      }
+
+      /* ======================================================================
+         2. Three Authentic Built-in Presets (Housed in History Drawer)
+         ====================================================================== */
+      const PRESETS = [
+        {
+          id: 'preset-jd',
+          presetLabel: '画大饼 JD',
+          isPreset: true,
+          domain: 'jd',
+          riskLevel: '高危预警',
+          title: '互联网初创公司「AI 产品经理」招聘启事',
+          verdict: '典型低底薪画饼岗，工时边界、期权兑现与试用期福利均有硬伤，面试前先问死底线。',
+          placeholder: '接着问搭子，如：HR 说试用期不交社保怎么回？',
+          quickPrompts: [
+            'HR 说试用期转正后再缴公积金，怎么体面拒绝或反问？',
+            '面试时怎么把“年底 16 薪”和期权的真实含金量套出来？'
+          ],
+          rawText:
+`【急招】AI 产品经理（核心孵化业务 · 直面 CEO）
+工作地点：北京 · 中关村软件园
+
+岗位职责：
+1. 负责新一代 AI 办公产品的需求规划、原型设计与核心商业化转化；
+2. 扁平化管理，不设繁琐汇报层级，需一人身兼数职，独立推进从调研到增长的全链路落地。
+
+薪酬与团队机制：
+• 团队氛围极好，实行弹性工作制不打卡，完全以结果导向评估产出；
+• 综合薪资 18-30K，期权池丰厚，年底 16 薪起，核心骨干共享上市红利；
+• 试用期 6 个月，试用期薪资八折，转正后再缴公积金，享年度体检与团建福利。
+
+欢迎有创业自驱力、渴望从 0 到 1 打造爆款产品的伙伴投递！`,
+          findings: [
+            {
+              id: 'jd-01',
+              title: '弹性加班暗藏无偿工时',
+              quote: '实行弹性工作制不打卡，完全以结果导向评估产出',
+              analysis: '早期创业团队的“不打卡”往往不是让你早下班，而是省去加班考勤举证；所谓弹性通常只弹下班时间，离职维权时连加班证据都留不下。',
+              script: '看到咱们实行弹性工作制不打卡，方便了解一下团队目前的常态上下班时间大概是几点吗？平时赶版本加班的话，怎么安排调休或加班补贴？',
+              zhihuAuthor: '陈默',
+              zhihuRole: '十年互联网产品经理',
+              zhihuQuote: '很多创业团队的“弹性不打卡”其实是早上十点站会、晚上十点半还在群里改需求，真要离职主张加班费，连考勤记录都拿不出来。'
+            },
+            {
+              id: 'jd-02',
+              title: '期权与高薪年终画饼',
+              quote: '期权池丰厚，年底 16 薪起，核心骨干共享上市红利',
+              analysis: '未写明保底月数的“16 薪起”随时可按业绩未达标发 0；不写清总股本占比、行权价和离职回购条款的早期期权，折现价值基本等于零。',
+              script: '请问年底 16 薪里，有没有明确写进劳动合同的保底月数？另外期权是在正常现金薪资之外额外授予、并签书面协议标明股本占比的吗？',
+              zhihuAuthor: '林致远',
+              zhihuRole: '前互联网 HRBP',
+              zhihuQuote: '凡是区间跨度超过一倍还拿“16 薪起”和早期期权当卖点的岗位，谈薪时只盯死合同固定月薪，没落纸的期权一律按零算。'
+            },
+            {
+              id: 'jd-03',
+              title: '一人身兼数职极易背锅',
+              quote: '扁平化管理，不设繁琐汇报层级，需一人身兼数职',
+              analysis: '“扁平化+一人身兼数职”往往意味着缺人预算、分工混乱，产品、运营、客服甚至测试全压在你头上，出问题时还要独自背增长指标的锅。',
+              script: '请问目前这个业务线的产研和运营团队配置是几个人？我入职后最核心的 1-2 个 KPI 是什么，哪些工作有对应同事配合？',
+              zhihuAuthor: '顾清川',
+              zhihuRole: '一级市场投资人',
+              zhihuQuote: '创业公司说“扁平、身兼数职”，翻译过来就是招一个人干三个人的活，入职前必须问清团队现有编制和核心考核边界。'
+            },
+            {
+              id: 'jd-04',
+              title: '试用期延缴公积金违规',
+              quote: '试用期薪资八折，转正后再缴公积金',
+              analysis: '按《住房公积金管理条例》，用人单位须自录用之日起 30 日内办理公积金缴存，不存在“转正后再缴”；同时 6 个月试用期仅限 3 年以上合同。',
+              script: '看到 JD 里写转正后再缴公积金，想确认一下入职当月社保和公积金是依法按实际工资正常缴纳的吗？另外劳动合同签几年、转正考核标准是什么？',
+              zhihuAuthor: '周明轩',
+              zhihuRole: '劳动法律师',
+              zhihuQuote: '试用期包含在劳动合同期限内，不缴公积金或社保属于明确违法行为，能把这条堂而皇之写进公开 JD 的公司建议直接跳过。'
+            }
+          ]
+        },
+        {
+          id: 'preset-rental',
+          presetLabel: '租房猫腻',
+          isPreset: true,
+          domain: 'rental',
+          riskLevel: '高危预警',
+          title: '精装近地铁一居室「房东直租」文案',
+          verdict: '高度疑似伪装直租的二房东托管房，暗藏水电加价、退租折旧扣费与苛刻转租条款。',
+          placeholder: '接着问搭子，如：退租时房东扣折旧费合法吗？',
+          quickPrompts: [
+            '退租时房东扣折旧费和卫生管理费合法吗？怎么反驳？',
+            '签合同时怎么把水电单价和维修责任写进补充条款？'
+          ],
+          rawText:
+`【房东直租】精装近地铁一居室，采光极佳，可随时看房拎包入住！
+
+房屋说明：
+• 民水民电但物业代收按商业阶梯统一结算，省心免跑腿；
+• 付款方式押一付三，签约时加收卫生管理折旧费 600 元；
+• 随时看房拎包入住，但合同写转租无免责，提前退租押金不予退还；
+• 承诺家电全包，但入住后家具家电老化坏了却要租客自费维修。
+
+好房不等人，本周签约免中介费，有意者直接私信预约看房！`,
+          findings: [
+            {
+              id: 'rent-01',
+              title: '代收水电暗藏商业加价',
+              quote: '民水民电但物业代收按商业阶梯统一结算',
+              analysis: '真民水民电可直接绑定电网与水务官方小程序自缴；一旦借口“物业代收按商业阶梯”，电费往往被抬到 1.3–1.5 元/度，夏天每月多掏几百。',
+              script: '请问水电费可以直接在供电局和水务官方账号自缴吗？如果必须代收，麻烦发一下上个月这间房的真实水电账单截图，并把单价写进合同。',
+              zhihuAuthor: '阿泽',
+              zhihuRole: '租房维权实操者',
+              zhihuQuote: '经典文字游戏：总表确实是民电，但二房东通过“代收”“商业阶梯”把单价翻倍。不看上月实缴账单、不写死单价的千万别签。'
+            },
+            {
+              id: 'rent-02',
+              title: '提前强扣卫生折旧费',
+              quote: '押一付三，签约时加收卫生管理折旧费 600 元',
+              analysis: '正常居住产生的自然折旧本就包含在房租内，法律不允许额外扣费；签约时就预收 600 元折旧费，等于变相涨房租且退租时极易再被二次克扣。',
+              script: '正常居住的自然折旧本身包含在租金里，退租时我也会把房间打扫干净恢复原状，签约前这 600 元卫生管理折旧费能取消吗？',
+              zhihuAuthor: '沈念',
+              zhihuRole: '民商事诉讼律师',
+              zhihuQuote: '《民法典》规定承租人按约定使用租赁物致使自然损耗的不承担赔偿责任，但一旦你签了固定扣费条款，事后维权会非常被动。'
+            },
+            {
+              id: 'rent-03',
+              title: '转租无免责霸王扣押金',
+              quote: '合同写转租无免责，提前退租押金不予退还',
+              analysis: '“转租无免责”意味着即便你自己找到了合规下家，房东依然可以拒签或扣光你的押金，甚至在转租后继续向你追责。',
+              script: '如果因工作变动确需提前退租，合同里可以约定提前 30 天通知、我配合找到合规下家后解除我的责任并退还押金吗？',
+              zhihuAuthor: '陆遥',
+              zhihuRole: '一线城市租房避坑整理者',
+              zhihuQuote: '租房合同最怕把转租路堵死，签约前一定要把转租流程、房东配合义务和违约金上限白纸黑字写进补充条款。'
+            },
+            {
+              id: 'rent-04',
+              title: '老旧家电维修转嫁租客',
+              quote: '承诺家电全包，但入住后家具家电老化坏了却要租客自费维修',
+              analysis: '出租屋里很多老空调、洗衣机本就临近报废，把“自然老化维修”甩给租客，等于让你自掏腰包替房东翻新家电。',
+              script: '按民法典规定，非人为损坏的家电自然老化维修应由出租方负责，合同里这一条签约前能明确改为“人为损坏租客赔、自然老化房东修”吗？',
+              zhihuAuthor: '程远',
+              zhihuRole: '租赁纠纷调解员',
+              zhihuQuote: '看房时一定把所有家电通电试一遍并录视频留底，合同里必须划清“自然损耗房东修”的界限。'
+            }
+          ]
+        },
+        {
+          id: 'preset-tech',
+          presetLabel: '数码种草',
+          isPreset: true,
+          domain: 'tech',
+          riskLevel: '需警惕',
+          title: '爆款开放式蓝牙耳机带货详情页',
+          verdict: '典型白牌公模高溢价带货，拆封不退涉嫌违规，别被限时倒计时逼单。',
+          placeholder: '接着问搭子，如：拆封了商家拒退怎么走 12315？',
+          quickPrompts: [
+            '已经拆封试听了商家拒退，怎么走 12315 申诉最快？',
+            '怎么一眼辨别百元网红耳机是不是几十块的公模贴牌？'
+          ],
+          rawText:
+`家人们听劝！今年闭眼冲的开放式蓝牙耳机天花板，运动狂甩不掉！
+
+• 百元平替 2000 元旗舰，搭载自研零延迟芯片，通透低音不漏音；
+• 续航干到 50 小时，开盖秒连，运动通勤一副搞定；
+• 官方渠道联保，贴身数码拆封激活不支持七天无理由，介意慎拍；
+• 全网最低仅剩最后 12 台手慢无，库存拍完链接随时下架；
+• 好评返现 30 元，晒图享终身只换不修，到手直接血赚！`,
+          findings: [
+            {
+              id: 'tech-01',
+              title: '公模贴牌夸大自研芯片',
+              quote: '百元平替 2000 元旗舰，搭载自研零延迟芯片',
+              analysis: '蓝牙物理传输协议决定了不存在真正的“零延迟”，百元白牌更无力流片“自研芯片”，通常是用几十元公版方案换壳贴牌。',
+              script: '你好，想确认一下这款耳机使用的蓝牙主控芯片具体型号是什么？支持哪些音频编码协议？开启低延迟模式后的实测延迟大概是多少毫秒？',
+              zhihuAuthor: '方舟',
+              zhihuRole: '消费电子声学工程师',
+              zhihuQuote: '一颗真正自研蓝牙音频芯片流片成本动辄几千万，网红白牌最爱买成熟公模改个英文代号叫“自研”，声学参数一律不敢放详情页。'
+            },
+            {
+              id: 'tech-02',
+              title: '拆封不退涉嫌违反消法',
+              quote: '贴身数码拆封激活不支持七天无理由',
+              analysis: '涉嫌违反《消费者权益保护法》司法解释：耳机不属于法定例外商品，拆封验机试听只要无污损不影响二次销售，商家无权拒绝七天无理由退货。',
+              script: '按消法规定，耳机拆封试听只要无损坏污渍仍适用七天无理由退货。请问如果我收货后发现底噪大或佩戴不适，是否支持正常走七天无理由退货？',
+              zhihuAuthor: '许知行',
+              zhihuRole: '消费维权实操答主',
+              zhihuQuote: '最高法明确规定因查验商品必要而拆封不影响商品完好。白牌耳机最怕你听出廉价底噪后退货，才会专门贴一条“拆封不退”吓唬买家。'
+            },
+            {
+              id: 'tech-03',
+              title: '倒计时清仓饥饿营销',
+              quote: '全网最低仅剩最后 12 台手慢无',
+              analysis: '经典逼单套路，目的是剥夺你查历史价格曲线、翻真实差评和追评的冷静时间；这类链接的“最后 12 台”往往靠后台自动循环补库存。',
+              script: '请问这款耳机支持多长时间的官方价保？如果下单后 15 到 30 天内降价，是否支持直接在订单里申请退差价？',
+              zhihuAuthor: '宋佳宁',
+              zhihuRole: '电商运营观察者',
+              zhihuQuote: '后台库存数字随时能改，卖完 12 台自动再补 12 台。凡是拼命催你赶紧锁单的数码爆品，冷静 24 小时搜下同款模具能省一半冤枉钱。'
+            },
+            {
+              id: 'tech-04',
+              title: '刷评返现与空头质保',
+              quote: '好评返现 30 元，晒图享终身只换不修',
+              analysis: '高额好评返现意味着满屏五星几乎全是买出来的，真实断连与底噪差评被淹没；所谓“终身只换不修”一旦店铺关门或换壳重开即作废。',
+              script: '不需要好评返现，请问正规质保是以订单为准吗？如果半年后出现单耳充不进电或断连，来回换新运费由哪一方承担？',
+              zhihuAuthor: '老陈',
+              zhihuRole: '深圳消费电子供应链',
+              zhihuQuote: '30 元返现早就加进售价里了，既能把评分刷到 4.9 掩盖品控翻车，又能诱导你提前确认收货，超过售后期店铺下架，“终身换新”纯属空头支票。'
+            }
+          ]
+        }
+      ];
+
+      /* ======================================================================
+         3. Application State (with Persisted Chats & Archived Items per Doc)
+         ====================================================================== */
+      const savedMeta = safeLoadJson(STORAGE_META_KEY, {});
+      const state = {
+        customDocs: safeLoadJson(STORAGE_DOCS_KEY, []),
+        docMeta: (savedMeta && typeof savedMeta === 'object') ? savedMeta : {}, // { [docId]: { chats: [], archived: [] } }
+        activeDoc: PRESETS[0],
+        mode: 'review', // 'review' | 'compose'
+        leftCollapsed: false,
+        rightOpen: false,
+        drawerOpen: false,
+        activeItemId: PRESETS[0].findings[0].id, // can be finding.id or archived.id
+        openSources: {},
+        isReplying: false,
+        isAnalyzing: false,
+        draftTitle: '',
+        draftText: '',
+        draftImage: null
+      };
+
+      function getDocMeta(docId) {
+        if (!state.docMeta[docId]) {
+          state.docMeta[docId] = { chats: [], archived: [] };
+        }
+        if (!Array.isArray(state.docMeta[docId].chats)) state.docMeta[docId].chats = [];
+        if (!Array.isArray(state.docMeta[docId].archived)) state.docMeta[docId].archived = [];
+        return state.docMeta[docId];
+      }
+
+      function persistDocMeta() {
+        safeSaveJson(STORAGE_META_KEY, state.docMeta);
+      }
+
+      /* ======================================================================
+         4. Exact Substring Matching & Gemini API / Smart Offline Fallbacks
+         ====================================================================== */
+      function findQuoteRange(rawText, rawQuote) {
+        if (!rawText || !rawQuote) return null;
+        const q = String(rawQuote).trim();
+        if (!q) return null;
+        const exact = rawText.indexOf(q);
+        if (exact !== -1) return { start: exact, end: exact + q.length };
+
+        const stripRe = /[\s"'“”‘’`·•\-—–,，.。;；:：!！?？()（）【】\[\]]/;
+        let normText = '';
+        const map = [];
+        for (let i = 0; i < rawText.length; i++) {
+          if (!stripRe.test(rawText[i])) {
+            normText += rawText[i].toLowerCase();
+            map.push(i);
+          }
+        }
+        let normQ = '';
+        for (let i = 0; i < q.length; i++) {
+          if (!stripRe.test(q[i])) normQ += q[i].toLowerCase();
+        }
+        if (normQ.length < 4) return null;
+        const idx = normText.indexOf(normQ);
+        if (idx === -1) return null;
+        const start = map[idx];
+        const end = map[idx + normQ.length - 1] + 1;
+        return end > start ? { start: start, end: end } : null;
+      }
+
+      function segmentText(rawText, findings) {
+        if (!rawText) return [];
+        const ranges = [];
+        (findings || []).forEach(function (f, i) {
+          const r = findQuoteRange(rawText, f && f.quote);
+          if (r) ranges.push({ start: r.start, end: r.end, finding: f, num: pad2(i + 1) });
+        });
+        ranges.sort(function (a, b) { return a.start - b.start || b.end - a.end; });
+
+        const safe = [];
+        let cursor = 0;
+        for (let i = 0; i < ranges.length; i++) {
+          if (ranges[i].start >= cursor) {
+            safe.push(ranges[i]);
+            cursor = ranges[i].end;
+          }
+        }
+
+        const segments = [];
+        let pos = 0;
+        for (let i = 0; i < safe.length; i++) {
+          const r = safe[i];
+          if (r.start > pos) segments.push({ type: 'text', text: rawText.slice(pos, r.start) });
+          segments.push({ type: 'trap', text: rawText.slice(r.start, r.end), finding: r.finding, num: r.num });
+          pos = r.end;
+        }
+        if (pos < rawText.length) segments.push({ type: 'text', text: rawText.slice(pos) });
+        return segments;
+      }
+
+      async function callGeminiWithBackoff(payload, maxRetries) {
+        const retries = typeof maxRetries === 'number' ? maxRetries : 2;
+        const apiKey = '';
+        const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + apiKey;
+        let delay = 1000;
+
+        for (let attempt = 0; attempt <= retries; attempt++) {
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (res.ok) return await res.json();
+            if (attempt < retries && (res.status === 429 || res.status >= 500)) {
+              await new Promise(function (r) { setTimeout(r, delay); });
+              delay *= 2;
+              continue;
+            }
+            throw new Error('HTTP ' + res.status);
+          } catch (err) {
+            if (attempt < retries) {
+              await new Promise(function (r) { setTimeout(r, delay); });
+              delay *= 2;
+              continue;
+            }
+            throw err;
+          }
+        }
+        throw new Error('Request failed');
+      }
+
+      function localAnalyze(titleInput, rawText) {
+        const text = (rawText || '').trim();
+        const isJd = /薪资|招聘|岗位|试用期|社保|公积金|劳务|期权|打卡|绩效/.test(text);
+        const isRental = /租|房东|水电|押金|退租|地铁|服务费|转租|损耗|折旧/.test(text);
+        const isTech = /耳机|平替|拆封|无理由|芯片|保修|返现|清仓|手慢无/.test(text);
+        const domain = isJd ? 'jd' : isRental ? 'rental' : isTech ? 'tech' : 'general';
+
+        const rules = [
+          {
+            re: /([^。；;\n!！]*?(?:薪资|面议|绩效|期权|16\s*薪|上不封顶)[^。；;\n!！]*)/,
+            title: '薪资与期权画饼',
+            analysis: '未拆明固定底薪与浮动绩效占比的表述，实际定薪常贴着区间下限走，口头预估回报缺乏书面兜底。',
+            script: '你好，方便明确告知税前固定基本月薪、浮动绩效占比以及是否有写进合同的保底条款吗？',
+            zhihuAuthor: '林致远',
+            zhihuRole: '前互联网 HRBP',
+            zhihuQuote: '凡是区间跨度大、又把绩效和期权打包在一起的岗位，谈薪时只盯死合同固定月薪。'
+          },
+          {
+            re: /([^。；;\n!！]*?(?:弹性|不打卡|试用期|公积金|社保|劳务|身兼数职)[^。；;\n!！]*)/,
+            title: '工时与用工合规隐患',
+            analysis: '模糊工时边界或延缴试用期社保公积金，常意味着隐性加班且规避法定用工责任。',
+            script: '请问入职当月社保和公积金是依法按实际工资正常缴纳的吗？常态上下班时间及加班调休如何安排？',
+            zhihuAuthor: '周明轩',
+            zhihuRole: '劳动法律师',
+            zhihuQuote: '试用期包含在劳动合同期限内，依法必须缴社保和公积金，任何变通说法都存在极高维权风险。'
+          },
+          {
+            re: /([^。；;\n!！]*?(?:水电|押一付三|转租|押金|损耗|折旧|退租|维修)[^。；;\n!！]*)/,
+            title: '租房隐性费用条款',
+            analysis: '租房纠纷集中在代收水电加价、退租折旧扣费、苛刻转租及自然损耗转嫁，必须在签约前落纸修改。',
+            script: '请问水电能否按官方原表直缴？另外非人为自然损耗由房东承担维修、退租无固定折旧扣费，这两点能写进合同吗？',
+            zhihuAuthor: '沈念',
+            zhihuRole: '民商事诉讼律师',
+            zhihuQuote: '水电单价、押金退还条件和自然损耗责任必须落在纸面上，口头承诺在退租时几乎都会翻脸。'
+          },
+          {
+            re: /([^。；;\n!！]*?(?:平替|零延迟|自研|拆封|不支持七天|清仓|手慢无|返现|终身)[^。；;\n!！]*)/,
+            title: '营销逼单与售后隐患',
+            analysis: '用夸张平替、倒计时清仓或限制退换制造冲动下单，务必先核实核心硬件型号与七天无理由底线。',
+            script: '请问核心硬件型号是什么？收货拆封验货不影响二次销售的情况下，是否支持正常七天无理由退货？',
+            zhihuAuthor: '许知行',
+            zhihuRole: '消费维权实操答主',
+            zhihuQuote: '遇到催单倒计时先冷静查参数和追评，凡是规避七天无理由的条款一律谨慎下单。'
+          }
+        ];
+
+        const findings = [];
+        for (let i = 0; i < rules.length; i++) {
+          const m = text.match(rules[i].re);
+          if (m && m[1] && m[1].trim().length >= 5) {
+            const q = m[1].trim();
+            if (!findings.some(function (f) { return f.quote === q; })) {
+              findings.push({
+                id: 'loc-' + Date.now() + '-' + (findings.length + 1),
+                title: rules[i].title,
+                quote: q,
+                analysis: rules[i].analysis,
+                script: rules[i].script,
+                zhihuAuthor: rules[i].zhihuAuthor,
+                zhihuRole: rules[i].zhihuRole,
+                zhihuQuote: rules[i].zhihuQuote
+              });
+            }
+          }
+        }
+
+        if (findings.length === 0 && text.length > 0) {
+          text.split(/[。！？!\n；;]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length >= 6; }).slice(0, 2).forEach(function (clause, idx) {
+            findings.push({
+              id: 'loc-fb-' + Date.now() + '-' + (idx + 1),
+              title: idx === 0 ? '缺乏书面约束' : '关键细节待核实',
+              quote: clause,
+              analysis: '这段表述缺少可量化数字或违约兜底，实际履行前极易出现理解偏差，建议先通过文字确认清楚。',
+              script: '关于这一点，方便发一下更具体的书面细则或量化标准吗？咱们提前对齐清楚后面也更省心。',
+              zhihuAuthor: '知乎清醒搭子',
+              zhihuRole: '通用条款核验库',
+              zhihuQuote: '缺少数字、时间节点和权责归属的好听话，本质上都是零成本口头承诺。'
+            });
+          });
+        }
+
+        const firstLine = text.split('\n').map(function (s) { return s.trim(); }).filter(Boolean)[0] || '自定义审阅稿';
+        const finalTitle = (titleInput || '').trim() || (firstLine.length > 22 ? firstLine.slice(0, 22) + '…' : firstLine);
+
+        return {
+          id: 'custom-' + Date.now(),
+          isPreset: false,
+          domain: domain,
+          riskLevel: findings.length >= 3 ? '高危预警' : '需警惕',
+          title: finalTitle,
+          verdict: '已标出 ' + findings.length + ' 处需书面核实的关键话术，推进前先用左侧追问拿到明确答复。',
+          placeholder: '接着问搭子，如：对方回避正面回答怎么继续套话？',
+          quickPrompts: [
+            '如果对方打太极回避正面回答，怎么继续套出真实底线？',
+            '这里面哪一条风险最高，需要我立刻一票否决？'
+          ],
+          rawText: text,
+          findings: findings,
+          createdAt: Date.now()
+        };
+      }
+
+      async function analyzeWithGemini(titleInput, rawText, draftImage) {
+        const systemPrompt =
+          '你是「知乎清醒搭子（FactBuddy）」，克制犀利的出版级编辑审阅助手。' +
+          '1. 若上传截图且未提供正文，精准识别图中完整文案写入 extractedText；否则 extractedText 原样返回用户正文。' +
+          '2. 挑出 3-4 处最关键的猫腻句段放入 findings，每条 quote 必须是 extractedText 中的精确逐字子串。' +
+          '3. title 控制在 5-10 字；analysis 用 1-2 句大白话点破真相；script 必须是 100% 纯净可直接复制发给对方的追问话术（严禁夹杂括号旁白）。' +
+          '4. zhihuAuthor / zhihuRole / zhihuQuote 贴合知乎真实一线避坑答主风格。';
+
+        const parts = [];
+        if (rawText && rawText.trim()) {
+          parts.push({ text: '请审阅以下原文并输出严格 JSON：\n\n' + rawText.trim() });
+        } else {
+          parts.push({ text: '请识别图中完整文案写入 extractedText，并逐句排雷输出严格 JSON。' });
+        }
+        if (draftImage && draftImage.base64) {
+          parts.push({ inlineData: { mimeType: draftImage.mimeType || 'image/png', data: draftImage.base64 } });
+        }
+
+        const payload = {
+          contents: [{ role: 'user', parts: parts }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                title: { type: 'STRING' },
+                riskLevel: { type: 'STRING' },
+                verdict: { type: 'STRING' },
+                domain: { type: 'STRING' },
+                placeholder: { type: 'STRING' },
+                extractedText: { type: 'STRING' },
+                findings: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      quote: { type: 'STRING' },
+                      title: { type: 'STRING' },
+                      analysis: { type: 'STRING' },
+                      script: { type: 'STRING' },
+                      zhihuAuthor: { type: 'STRING' },
+                      zhihuRole: { type: 'STRING' },
+                      zhihuQuote: { type: 'STRING' }
+                    },
+                    required: ['quote', 'title', 'analysis', 'script', 'zhihuAuthor', 'zhihuQuote']
+                  }
+                }
+              },
+              required: ['title', 'verdict', 'extractedText', 'findings']
+            }
+          }
+        };
+
+        const res = await callGeminiWithBackoff(payload, 1);
+        const textOut = res && res.candidates && res.candidates[0] && res.candidates[0].content && res.candidates[0].content.parts && res.candidates[0].content.parts[0] && res.candidates[0].content.parts[0].text;
+        if (!textOut) throw new Error('Empty JSON');
+        const parsed = JSON.parse(textOut);
+        const finalText = (rawText && rawText.trim()) ? rawText.trim() : String(parsed.extractedText || '').trim();
+        const verified = [];
+
+        (parsed.findings || []).forEach(function (f, i) {
+          const r = findQuoteRange(finalText, f && f.quote);
+          if (r) {
+            verified.push({
+              id: 'ai-' + Date.now() + '-' + (i + 1),
+              title: String(f.title || '风险条款').slice(0, 12),
+              quote: finalText.slice(r.start, r.end),
+              analysis: String(f.analysis || '').trim(),
+              script: String(f.script || '').trim(),
+              zhihuAuthor: String(f.zhihuAuthor || '知乎一线答主'),
+              zhihuRole: String(f.zhihuRole || '实操经验分享'),
+              zhihuQuote: String(f.zhihuQuote || '').trim()
+            });
+          }
+        });
+
+        if (verified.length === 0) {
+          return localAnalyze(titleInput || parsed.title, finalText);
+        }
+
+        return {
+          id: 'custom-' + Date.now(),
+          isPreset: false,
+          domain: parsed.domain || 'general',
+          riskLevel: parsed.riskLevel || '需警惕',
+          title: (titleInput || '').trim() || parsed.title || '自定义审阅稿',
+          verdict: parsed.verdict || '识别出多处需核实话术，建议先问清底线。',
+          placeholder: parsed.placeholder || '接着问搭子，如：对方回避正面回答怎么继续套话？',
+          quickPrompts: [
+            '如果对方打太极回避正面回答，怎么继续套出真实底线？',
+            '这里面哪一条风险最高，需要我立刻一票否决？'
+          ],
+          rawText: finalText,
+          findings: verified,
+          createdAt: Date.now()
+        };
+      }
+
+      function localFollowupReply(doc, question) {
+        const q = question.trim();
+        const findings = doc.findings || [];
+
+        if (/社保|公积金|试用期/.test(q)) {
+          return {
+            title: '试用期延缴社保公积金反击',
+            conclusion: '依法用工起 30 日内必须足额缴纳社保与公积金，不存在“转正后再缴”的合法惯例。对方若坚持延缴，直接视为合规红线即可，不必勉强入职。',
+            script: '理解公司的内部流程，但按社保法和公积金条例，入职当月就需要依法缴纳。如果咱们这边试用期无法正常缴，这个岗位我就不继续推进了，感谢沟通。',
+            refIndex: findings.length >= 4 ? 4 : (findings.length ? 1 : null)
+          };
+        }
+        if (/16\s*薪|期权|底薪|年终/.test(q)) {
+          return {
+            title: '套出年终与期权真实含金量',
+            conclusion: '问清“保底月薪”和“去年实际发放比例”最有效。凡是只谈预期不给书面保底的 16 薪，谈薪时一律按 12 薪折算。',
+            script: '方便了解一下咱们 16 薪里写进合同的固定保底是几薪？另外去年团队大部分同事实际拿到的年终大概在几个月左右？',
+            refIndex: findings.length >= 2 ? 2 : (findings.length ? 1 : null)
+          };
+        }
+        if (/折旧|卫生|押金|退租/.test(q)) {
+          return {
+            title: '拒绝退租折旧费与卫生扣费',
+            conclusion: '《民法典》明确自然损耗免责，房东无权在正常退租时固定扣除折旧费。签约前直接要求删掉该条，若已签约则留存退房清洁视频作为 12315 或住建投诉证据。',
+            script: '正常居住的自然损耗本身包含在租金里，退租时我会打扫干净恢复原状。合同里固定扣除 600 元折旧费这一条不符合民法典规定，签约前麻烦划掉并双方签字确认。',
+            refIndex: findings.length >= 2 ? 2 : (findings.length ? 1 : null)
+          };
+        }
+        if (/补充条款|水电|维修|合同/.test(q)) {
+          return {
+            title: '租房合同必加补充条款',
+            conclusion: '口头承诺在退租时基本作废，务必在合同空白处手写补充条款并让双方签字按手印，锁死原表水电单价与非人为损坏维修责任。',
+            script: '为了后面大家省心，我们在合同补充条款里加上两句：1）水电按供电局/水务局原表实缴单价结算；2）非人为损坏的家电自然老化由出租方负责维修。您看没问题吧？',
+            refIndex: findings.length >= 1 ? 1 : null
+          };
+        }
+        if (/12315|拆封|拒退|申诉/.test(q)) {
+          return {
+            title: '拆封拒退走 12315 维权步骤',
+            conclusion: '耳机拆封验机试听不影响二次销售仍适用七天无理由。保留商品详情页截图、聊天拒退记录与完好开箱视频，直接在全国 12315 小程序提交投诉并引用消法第二十五条。',
+            script: '依据《消费者权益保护法》及最高法司法解释，因查验商品必要而拆封不影响七天无理由退货。目前商品完好无污损，请于 24 小时内同意退货，否则我将向平台及 12315 正式申诉。',
+            refIndex: findings.length >= 2 ? 2 : (findings.length ? 1 : null)
+          };
+        }
+        if (/公模|贴牌|芯片|网红/.test(q)) {
+          return {
+            title: '快速识破白牌公模耳机',
+            conclusion: '直接把商品主图截下来去 1688 搜同款，若出现大量几十元同模具无标货，基本就是公模换壳贴牌；同时追问具体蓝牙主控芯片型号，支支吾吾报不出来的直接劝退。',
+            script: '麻烦直接告知这款耳机主控芯片的具体型号（例如恒玄、洛达或中科蓝讯哪一款），以及是否支持 LDAC 或 AAC 编码？',
+            refIndex: findings.length >= 1 ? 1 : null
+          };
+        }
+
+        const firstTitle = findings[0] ? findings[0].title : '核心条款';
+        return {
+          title: '应对回避正面回答的追问',
+          conclusion: '对方如果打太极回避具体数字或书面确认，通常说明该条款经不起推敲。此时不要跟着绕，直接把问题收束成一个“是或否”的书面确认。',
+          script: '理解您这边的流程，但像「' + firstTitle + '」这类核心约定我需要文字确认清楚才能继续推进，麻烦直接回复一下具体标准，谢谢。',
+          refIndex: findings.length ? 1 : null
+        };
+      }
+
+      async function askFollowupStructured(doc, thread, question) {
+        const findings = doc.findings || [];
+        const summary = findings.map(function (f, i) {
+          return '第 ' + pad2(i + 1) + ' 条 [' + f.title + ']：' + f.analysis;
+        }).join('\n');
+
+        const historyText = (thread || []).slice(-6).map(function (m) {
+          return (m.role === 'user' ? '用户' : '搭子') + '：' + (m.conclusion || m.text || '');
+        }).join('\n');
+
+        const systemPrompt =
+          '你是「知乎清醒搭子（FactBuddy）」，克制犀利的审阅搭子。' +
+          '请输出严格 JSON：{ title, conclusion, script, refIndex }。' +
+          'title 为 6-12 字精炼标题（用于一键归档至左侧）；conclusion 为 2-3 句大白话直接结论；' +
+          'script 为 100% 纯净可直接复制发给对方的追问/反击话术（如不需要话术可留空字符串）；' +
+          'refIndex 为关联的原文猫腻序号整数（1 到 ' + findings.length + '，无关联则为 0）。';
+
+        const prompt =
+          '审阅稿件：' + doc.title + '\n' +
+          '核心裁决：' + doc.verdict + '\n' +
+          '已标出猫腻：\n' + summary +
+          (historyText ? '\n近期对话：\n' + historyText : '') +
+          '\n\n用户追问：' + question;
+
+        try {
+          const res = await callGeminiWithBackoff({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'OBJECT',
+                properties: {
+                  title: { type: 'STRING' },
+                  conclusion: { type: 'STRING' },
+                  script: { type: 'STRING' },
+                  refIndex: { type: 'INTEGER' }
+                },
+                required: ['title', 'conclusion']
+              }
+            }
+          }, 1);
+
+          const raw = res && res.candidates && res.candidates[0] && res.candidates[0].content && res.candidates[0].content.parts && res.candidates[0].content.parts[0] && res.candidates[0].content.parts[0].text;
+          if (!raw) throw new Error('Empty');
+          const parsed = JSON.parse(raw);
+          const idx = parseInt(parsed.refIndex, 10);
+          return {
+            title: String(parsed.title || '追问补充').slice(0, 16),
+            conclusion: String(parsed.conclusion || '').trim(),
+            script: String(parsed.script || '').trim(),
+            refIndex: (idx >= 1 && idx <= findings.length) ? idx : null
+          };
+        } catch (e) {
+          await new Promise(function (r) { setTimeout(r, 450); });
+          return localFollowupReply(doc, question);
+        }
+      }
+
+      /* ======================================================================
+         5. Render Functions
+         ====================================================================== */
+      function getTotalScriptList() {
+        const doc = state.activeDoc;
+        const meta = getDocMeta(doc.id);
+        const scripts = [];
+        (doc.findings || []).forEach(function (f) {
+          if (f.script && f.script.trim()) scripts.push(f.script.trim());
+        });
+        meta.archived.forEach(function (a) {
+          if (a.script && a.script.trim()) scripts.push(a.script.trim());
+        });
+        return scripts;
+      }
+
+      function syncLayoutClasses() {
+        const ws = $('workspace');
+        if (ws) {
+          ws.classList.toggle('left-collapsed', state.leftCollapsed);
+          ws.classList.toggle('right-open', state.rightOpen);
+          ws.classList.toggle('compose-mode', state.mode === 'compose');
+        }
+
+        const doc = state.activeDoc;
+        const meta = getDocMeta(doc.id);
+        const totalCount = (doc.findings ? doc.findings.length : 0) + meta.archived.length;
+
+        const toggleLeftBtn = $('toggleLeftBtn');
+        const leftToggleLabel = $('leftToggleLabel');
+        if (leftToggleLabel) leftToggleLabel.textContent = '裁决 (' + totalCount + ')';
+        if (toggleLeftBtn) {
+          const isCollapsedHint = state.leftCollapsed && state.mode === 'review';
+          toggleLeftBtn.classList.toggle('is-collapsed-hint', isCollapsedHint);
+          toggleLeftBtn.title = isCollapsedHint ? '展开左侧裁决' : '收起左侧裁决';
+        }
+
+        const toggleChatBtn = $('toggleChatBtn');
+        if (toggleChatBtn) {
+          toggleChatBtn.classList.toggle('is-open', state.rightOpen);
+          toggleChatBtn.setAttribute('aria-expanded', state.rightOpen ? 'true' : 'false');
+        }
+      }
+
+      function renderLeftPane() {
+        const doc = state.activeDoc;
+        const findings = doc.findings || [];
+        const meta = getDocMeta(doc.id);
+        const archived = meta.archived;
+        const allScripts = getTotalScriptList();
+
+        const riskBadge = $('riskBadge');
+        const headline = $('verdictHeadline');
+        const copyAllBtn = $('copyAllBtn');
+        const copyAllLabel = $('copyAllLabel');
+        const listEl = $('accordionList');
+
+        if (riskBadge) riskBadge.textContent = doc.riskLevel || '需警惕';
+        if (headline) headline.textContent = doc.verdict;
+        if (copyAllBtn) copyAllBtn.classList.remove('is-copied');
+        if (copyAllLabel) copyAllLabel.textContent = '复制全部 ' + allScripts.length + ' 句追问';
+        if (!listEl) return;
+
+        // 1. Original Findings (01 - 04)
+        const findingsHtml = findings.map(function (f, idx) {
+          const num = pad2(idx + 1);
+          const isOpen = state.activeItemId === f.id;
+          const isSrcOpen = Boolean(state.openSources[f.id]);
+          const srcLabel = '知乎一线经验 · ' + f.zhihuAuthor + '（' + f.zhihuRole + '） · ' + (isSrcOpen ? '收起原话 ▴' : '展开原话 ▾');
+
+          return '<div class="acc-item' + (isOpen ? ' is-open' : '') + '" data-acc-id="' + f.id + '">' +
+            '<div class="acc-trigger-wrap">' +
+              '<button type="button" class="acc-trigger" data-acc-trigger="' + f.id + '">' +
+                '<div class="acc-trigger-left">' +
+                  '<span class="acc-num tabular">' + num + '</span>' +
+                  '<div class="acc-title-group">' +
+                    '<span class="acc-title">' + escapeHtml(f.title) + '</span>' +
+                    '<span class="acc-excerpt">' + escapeHtml(f.quote) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<span class="acc-chevron">' + SVG.chevron + '</span>' +
+              '</button>' +
+            '</div>' +
+            '<div class="acc-collapse">' +
+              '<div class="acc-collapse-inner">' +
+                '<div class="acc-body">' +
+                  '<p class="acc-truth">' + escapeHtml(f.analysis) + '</p>' +
+                  '<div class="script-box">' +
+                    '<div class="script-head">' +
+                      '<span class="script-label">纯净反杀话术</span>' +
+                      '<button type="button" class="copy-script-btn" data-copy-text="' + escapeHtml(f.script) + '">' + COPY_STACK_HTML + '<span>复制</span></button>' +
+                    '</div>' +
+                    '<p class="script-text">' + escapeHtml(f.script) + '</p>' +
+                  '</div>' +
+                  '<div class="source-wrap' + (isSrcOpen ? ' is-open' : '') + '" data-source-wrap="' + f.id + '">' +
+                    '<button type="button" class="source-toggle" data-source-toggle="' + f.id + '">' + escapeHtml(srcLabel) + '</button>' +
+                    '<div class="source-collapse">' +
+                      '<div class="source-collapse-inner">' +
+                        '<div class="source-quote">“' + escapeHtml(f.zhihuQuote) + '”</div>' +
+                      '</div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        // 2. Archived Follow-ups (追问补充)
+        let archivedHtml = '';
+        if (archived.length > 0) {
+          archivedHtml =
+            '<div class="archived-section-head tabular"><span>追问补充</span><span>(' + archived.length + ')</span></div>' +
+            archived.map(function (item, idx) {
+              const tag = '补 ' + pad2(idx + 1);
+              const isOpen = state.activeItemId === item.id;
+              const scriptHtml = item.script
+                ? '<div class="script-box">' +
+                    '<div class="script-head">' +
+                      '<span class="script-label">补充话术</span>' +
+                      '<button type="button" class="copy-script-btn" data-copy-text="' + escapeHtml(item.script) + '">' + COPY_STACK_HTML + '<span>复制</span></button>' +
+                    '</div>' +
+                    '<p class="script-text">' + escapeHtml(item.script) + '</p>' +
+                  '</div>'
+                : '';
+
+              const linksHtml =
+                '<div class="arch-links">' +
+                  (item.sourceMsgId ? '<button type="button" class="arch-link-btn" data-locate-chat="' + item.sourceMsgId + '">定位原对话 ↗</button>' : '') +
+                  (item.refIndex ? '<button type="button" class="arch-link-btn tabular" data-locate-ref="' + item.refIndex + '">关联第 ' + pad2(item.refIndex) + ' 条 ↗</button>' : '') +
+                '</div>';
+
+              return '<div class="acc-item' + (isOpen ? ' is-open' : '') + '" data-acc-id="' + item.id + '">' +
+                '<div class="acc-trigger-wrap">' +
+                  '<button type="button" class="acc-trigger" data-acc-trigger="' + item.id + '">' +
+                    '<div class="acc-trigger-left">' +
+                      '<span class="acc-num-arch tabular">' + tag + '</span>' +
+                      '<div class="acc-title-group">' +
+                        '<span class="acc-title">' + escapeHtml(item.title) + '</span>' +
+                      '</div>' +
+                    '</div>' +
+                    '<span class="acc-chevron">' + SVG.chevron + '</span>' +
+                  '</button>' +
+                  '<button type="button" class="acc-remove-btn" data-remove-arch="' + item.id + '" title="移除此条补充" aria-label="移除此条补充">' + SVG.close + '</button>' +
+                '</div>' +
+                '<div class="acc-collapse">' +
+                  '<div class="acc-collapse-inner">' +
+                    '<div class="acc-body">' +
+                      '<p class="acc-truth">' + escapeHtml(item.conclusion) + '</p>' +
+                      scriptHtml +
+                      linksHtml +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+            }).join('');
+        }
+
+        listEl.innerHTML = findingsHtml + archivedHtml;
+        syncLayoutClasses();
+      }
+
+      function renderCenterPane() {
+        const container = $('paperContent');
+        if (!container) return;
+
+        if (state.mode === 'compose') {
+          const attachHtml = state.draftImage
+            ? '<div class="attach-bar">' +
+                '<div class="attach-left">' +
+                  '<img class="attach-thumb" src="' + state.draftImage.dataUrl + '" alt="待识别截图" />' +
+                  '<div style="min-width:0">' +
+                    '<div class="attach-name">' + escapeHtml(state.draftImage.name) + '</div>' +
+                    '<div class="attach-sub">已添加截图，提交时自动识图排雷</div>' +
+                  '</div>' +
+                '</div>' +
+                '<button type="button" class="icon-ghost-btn" id="clearImgBtn" aria-label="移除截图">' + SVG.close + '</button>' +
+              '</div>'
+            : '';
+
+          container.innerHTML =
+            '<h1 class="compose-heading">粘贴待审阅文案，或拖入截图</h1>' +
+            '<input type="text" class="compose-title-input" id="draftTitleInput" placeholder="可选标题，如：某公司产品岗 JD" value="' + escapeHtml(state.draftTitle) + '" />' +
+            '<textarea class="compose-textarea paper-scroll" id="draftTextInput" placeholder="粘贴招聘 JD、租房文案、商品详情页或聊天记录，也可以直接拖入截图...">' + escapeHtml(state.draftText) + '</textarea>' +
+            attachHtml +
+            '<input type="file" id="hiddenFileInput" accept="image/*" style="display:none" />' +
+            '<div class="compose-actions">' +
+              '<div class="compose-actions-left">' +
+                '<button type="button" class="btn-attach" id="attachImgBtn">' + SVG.image + '<span>上传截图</span></button>' +
+                '<button type="button" class="btn-cancel" id="cancelComposeBtn">取消返回</button>' +
+              '</div>' +
+              '<button type="button" class="btn-charcoal" id="submitAnalyzeBtn"' + (!state.draftText.trim() && !state.draftImage ? ' disabled' : '') + '>开始清醒排雷</button>' +
+            '</div>';
+
+          bindComposeEvents();
+          return;
+        }
+
+        const doc = state.activeDoc;
+        const findings = doc.findings || [];
+        const segments = segmentText(doc.rawText, findings);
+        const bodyHtml = segments.map(function (seg) {
+          if (seg.type === 'text') return escapeHtml(seg.text);
+          const isActive = state.activeItemId === seg.finding.id;
+          return '<span class="trap-span' + (isActive ? ' is-active' : '') + '" data-trap-id="' + seg.finding.id + '" role="button" tabindex="0">' +
+            '<span class="trap-badge tabular">' + seg.num + '</span>' +
+            escapeHtml(seg.text) +
+          '</span>';
+        }).join('');
+
+        const charCount = (doc.rawText || '').replace(/\s+/g, '').length;
+
+        container.innerHTML =
+          '<div class="paper-meta-header">' +
+            '<span class="paper-scene-label tabular">发现 ' + findings.length + ' 处需核验</span>' +
+            '<button type="button" class="subtle-btn" id="editOriginalBtn">' + SVG.edit + '<span>编辑原文</span></button>' +
+          '</div>' +
+          '<h1 class="paper-title">' + escapeHtml(doc.title) + '</h1>' +
+          '<article class="paper-body">' + bodyHtml + '</article>' +
+          '<div class="paper-footer tabular">' +
+            '<span>全文 ' + charCount + ' 字</span>' +
+            '<span>点击文中标线句段，左侧同步展开拆解</span>' +
+          '</div>';
+      }
+
+      function renderRightPane() {
+        const doc = state.activeDoc;
+        const meta = getDocMeta(doc.id);
+        const sub = $('chatDocSub');
+        const input = $('chatInput');
+        const threadEl = $('chatThread');
+
+        if (sub) sub.textContent = doc.title;
+        if (input) input.placeholder = doc.placeholder || '接着问搭子，如：对方回避正面回答怎么回？';
+        if (!threadEl) return;
+
+        const msgs = meta.chats;
+        if (msgs.length === 0 && !state.isReplying) {
+          const prompts = doc.quickPrompts || [
+            '如果对方回避正面回答，怎么继续套话？',
+            '这里面哪一条风险最高，需要直接一票否决？'
+          ];
+          threadEl.innerHTML =
+            '<div class="chat-empty-intro">针对当前稿件的任意细节继续追问，实用结论和补刀话术可以一键归档至左侧「追问补充」。</div>' +
+            '<div class="chat-inline-prompts">' +
+              prompts.map(function (p) {
+                return '<button type="button" class="chat-inline-prompt" data-quick-prompt="' + escapeHtml(p) + '"><span>' + escapeHtml(p) + '</span><span>↗</span></button>';
+              }).join('') +
+            '</div>';
+          return;
+        }
+
+        let html = msgs.map(function (m) {
+          if (m.role === 'user') {
+            return '<div class="msg-user">' + escapeHtml(m.text) + '</div>';
+          }
+
+          const archivedEntry = meta.archived.find(function (a) { return a.sourceMsgId === m.id; });
+          const isArchived = Boolean(archivedEntry);
+
+          const scriptHtml = m.script
+            ? '<div class="script-box">' +
+                '<div class="script-head">' +
+                  '<span class="script-label">可直接发送的话术</span>' +
+                  '<button type="button" class="copy-script-btn" data-copy-text="' + escapeHtml(m.script) + '">' + COPY_STACK_HTML + '<span>复制</span></button>' +
+                '</div>' +
+                '<p class="script-text">' + escapeHtml(m.script) + '</p>' +
+              '</div>'
+            : '';
+
+          return '<div class="msg-assistant" data-msg-id="' + m.id + '">' +
+            '<div class="msg-assistant-head"><span class="msg-assistant-label">清醒搭子</span></div>' +
+            (m.title ? '<div class="msg-assistant-title">' + escapeHtml(m.title) + '</div>' : '') +
+            '<div class="msg-assistant-body">' + escapeHtml(m.conclusion || m.text) + '</div>' +
+            scriptHtml +
+            '<div class="msg-actions">' +
+              '<button type="button" class="archive-btn' + (isArchived ? ' is-archived' : '') + '" data-archive-msg="' + m.id + '">' +
+                (isArchived ? '已归档 ✓' : '+ 归档至左侧') +
+              '</button>' +
+              (m.refIndex ? '<button type="button" class="ref-link-btn tabular" data-ref-idx="' + m.refIndex + '">定位第 ' + pad2(m.refIndex) + ' 条 ↗</button>' : '') +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        if (state.isReplying) {
+          html += '<div class="typing-indicator"><span>搭子思考中</span><span class="typing-dots"><span></span><span></span><span></span></span></div>';
+        }
+
+        threadEl.innerHTML = html;
+        threadEl.scrollTop = threadEl.scrollHeight;
+      }
+
+      function renderHistoryDrawer() {
+        const body = $('drawerBody');
+        if (!body) return;
+
+        let customHtml = '';
+        if (state.customDocs.length === 0) {
+          customHtml = '<div class="drawer-empty">暂无自定义检测，点击右上角「+ 新建检测」开始</div>';
+        } else {
+          customHtml = state.customDocs.map(function (doc) {
+            const active = state.activeDoc.id === doc.id;
+            return '<div class="drawer-item' + (active ? ' is-active' : '') + '" data-select-doc="' + doc.id + '">' +
+              '<div style="min-width:0;flex:1">' +
+                '<div class="drawer-item-title">' + escapeHtml(doc.title) + '</div>' +
+                '<div class="drawer-item-sub">' + escapeHtml(doc.verdict) + '</div>' +
+                '<div class="drawer-item-meta tabular">' + formatStamp(doc.createdAt) + ' · ' + (doc.findings ? doc.findings.length : 0) + ' 处核验</div>' +
+              '</div>' +
+              '<button type="button" class="drawer-del-btn" data-del-doc="' + doc.id + '" aria-label="删除记录">' + SVG.trash + '</button>' +
+            '</div>';
+          }).join('');
+        }
+
+        const presetHtml = PRESETS.map(function (doc) {
+          const active = state.activeDoc.id === doc.id;
+          return '<div class="drawer-item' + (active ? ' is-active' : '') + '" data-select-doc="' + doc.id + '">' +
+            '<div style="min-width:0;flex:1">' +
+              '<div class="drawer-item-title">' + escapeHtml(doc.presetLabel) + '</div>' +
+              '<div class="drawer-item-sub">' + escapeHtml(doc.title) + '</div>' +
+              '<div class="drawer-item-meta tabular">' + doc.findings.length + ' 处核验 · 内置案例</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        body.innerHTML =
+          '<div class="drawer-section-label">我的检测</div>' +
+          customHtml +
+          '<div class="drawer-section-label">演示案例</div>' +
+          presetHtml;
+      }
+
+      /* ======================================================================
+         6. Cross-Pane Synchronization & Archive Actions
+         ====================================================================== */
+      function setActiveItem(id, origin) {
+        if (origin === 'left' && state.activeItemId === id) {
+          state.activeItemId = null;
+        } else {
+          state.activeItemId = id;
+        }
+
+        if ((origin === 'center' || origin === 'chat' || origin === 'archive') && state.leftCollapsed && state.mode === 'review') {
+          state.leftCollapsed = false;
+          syncLayoutClasses();
+        }
+
+        renderCenterPane();
+
+        const listEl = $('accordionList');
+        if (listEl) {
+          listEl.querySelectorAll('.acc-item').forEach(function (node) {
+            node.classList.toggle('is-open', node.getAttribute('data-acc-id') === state.activeItemId);
+          });
+        }
+
+        if (!state.activeItemId) return;
+
+        // Scroll & ink-pulse center manuscript if this ID is an original finding
+        if ((origin === 'left' || origin === 'chat') && state.mode === 'review') {
+          const paperContent = $('paperContent');
+          const span = paperContent ? paperContent.querySelector('[data-trap-id="' + state.activeItemId + '"]') : null;
+          if (span) {
+            span.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            span.classList.remove('is-halo');
+            void span.offsetWidth;
+            span.classList.add('is-halo');
+          }
+        }
+
+        // Scroll left accordion item into view
+        if ((origin === 'center' || origin === 'chat' || origin === 'archive') && listEl) {
+          const itemNode = listEl.querySelector('[data-acc-id="' + state.activeItemId + '"]');
+          if (itemNode) {
+            setTimeout(function () {
+              itemNode.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              if (origin === 'archive') {
+                itemNode.classList.remove('is-flash');
+                void itemNode.offsetWidth;
+                itemNode.classList.add('is-flash');
+              }
+            }, 60);
+          }
+        }
+      }
+
+      function archiveChatMessage(msgId) {
+        const doc = state.activeDoc;
+        const meta = getDocMeta(doc.id);
+        const existing = meta.archived.find(function (a) { return a.sourceMsgId === msgId; });
+
+        if (existing) {
+          setActiveItem(existing.id, 'archive');
+          return;
+        }
+
+        const msg = meta.chats.find(function (m) { return m.id === msgId; });
+        if (!msg) return;
+
+        const entry = {
+          id: 'arch-' + Date.now(),
+          sourceMsgId: msg.id,
+          title: msg.title || '追问补充要点',
+          conclusion: msg.conclusion || msg.text || '',
+          script: msg.script || '',
+          refIndex: msg.refIndex || null
+        };
+
+        meta.archived.push(entry);
+        persistDocMeta();
+
+        state.activeItemId = entry.id;
+        if (state.leftCollapsed && state.mode === 'review') {
+          state.leftCollapsed = false;
+        }
+
+        renderLeftPane();
+        renderRightPane();
+        renderCenterPane();
+        setActiveItem(entry.id, 'archive');
+        showToast('已归档至左侧「追问补充」');
+      }
+
+      function removeArchivedItem(archId) {
+        const doc = state.activeDoc;
+        const meta = getDocMeta(doc.id);
+        meta.archived = meta.archived.filter(function (a) { return a.id !== archId; });
+        persistDocMeta();
+
+        if (state.activeItemId === archId) {
+          state.activeItemId = (doc.findings && doc.findings[0]) ? doc.findings[0].id : null;
+        }
+
+        renderLeftPane();
+        renderRightPane();
+        renderCenterPane();
+      }
+
+      function locateChatMessage(msgId) {
+        if (!state.rightOpen) setRightOpen(true, false);
+        setTimeout(function () {
+          const threadEl = $('chatThread');
+          const msgNode = threadEl ? threadEl.querySelector('[data-msg-id="' + msgId + '"]') : null;
+          if (msgNode) {
+            msgNode.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            msgNode.classList.remove('is-flash');
+            void msgNode.offsetWidth;
+            msgNode.classList.add('is-flash');
+          }
+        }, 120);
+      }
+
+      function loadDocument(doc) {
+        state.activeDoc = doc;
+        state.mode = 'review';
+        state.leftCollapsed = false;
+        state.activeItemId = (doc.findings && doc.findings[0]) ? doc.findings[0].id : null;
+        state.openSources = {};
+        syncLayoutClasses();
+        renderLeftPane();
+        renderCenterPane();
+        renderRightPane();
+        renderHistoryDrawer();
+        const centerPane = $('centerPane');
+        if (centerPane) centerPane.scrollTop = 0;
+      }
+
+      function setDrawerOpen(open) {
+        state.drawerOpen = Boolean(open);
+        if (state.drawerOpen) renderHistoryDrawer();
+        const bd = $('drawerBackdrop');
+        const dr = $('historyDrawer');
+        if (bd) bd.classList.toggle('is-open', state.drawerOpen);
+        if (dr) dr.classList.toggle('is-open', state.drawerOpen);
+      }
+
+      function setRightOpen(open, shouldFocus) {
+        state.rightOpen = Boolean(open);
+        syncLayoutClasses();
+        if (state.rightOpen) {
+          renderRightPane();
+          if (shouldFocus) {
+            const input = $('chatInput');
+            if (input) setTimeout(function () { input.focus(); }, 200);
+          }
+        }
+      }
+
+      function setScanStep(step) {
+        const wrap = $('scanSteps');
+        if (!wrap) return;
+        wrap.querySelectorAll('.scan-step').forEach(function (el, idx) {
+          el.classList.toggle('is-done', idx < step);
+          el.classList.toggle('is-active', idx === step);
+        });
+      }
+
+      function handleImageFile(file) {
+        if (!file || !file.type || !file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          const dataUrl = String(reader.result || '');
+          const base64 = dataUrl.indexOf(',') !== -1 ? dataUrl.split(',')[1] : '';
+          state.draftImage = {
+            name: file.name || '上传截图.png',
+            dataUrl: dataUrl,
+            base64: base64,
+            mimeType: file.type || 'image/png'
+          };
+          renderCenterPane();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function bindComposeEvents() {
+        const titleInput = $('draftTitleInput');
+        const textInput = $('draftTextInput');
+        const attachBtn = $('attachImgBtn');
+        const fileInput = $('hiddenFileInput');
+        const clearImgBtn = $('clearImgBtn');
+        const cancelBtn = $('cancelComposeBtn');
+        const submitBtn = $('submitAnalyzeBtn');
+
+        if (titleInput) {
+          titleInput.addEventListener('input', function () {
+            state.draftTitle = titleInput.value;
+          });
+        }
+        if (textInput) {
+          textInput.addEventListener('input', function () {
+            state.draftText = textInput.value;
+            if (submitBtn) submitBtn.disabled = !state.draftText.trim() && !state.draftImage;
+          });
+        }
+        if (attachBtn && fileInput) {
+          attachBtn.addEventListener('click', function () { fileInput.click(); });
+          fileInput.addEventListener('change', function () {
+            if (fileInput.files && fileInput.files[0]) handleImageFile(fileInput.files[0]);
+          });
+        }
+        if (clearImgBtn) {
+          clearImgBtn.addEventListener('click', function () {
+            state.draftImage = null;
+            renderCenterPane();
+          });
+        }
+        if (cancelBtn) {
+          cancelBtn.addEventListener('click', function () {
+            state.mode = 'review';
+            syncLayoutClasses();
+            renderCenterPane();
+          });
+        }
+        if (submitBtn) {
+          submitBtn.addEventListener('click', async function () {
+            if (state.isAnalyzing) return;
+            const rawText = state.draftText.trim();
+            if (!rawText && !state.draftImage) return;
+
+            state.isAnalyzing = true;
+            submitBtn.disabled = true;
+            setScanStep(0);
+            const sheet = $('paperSheet');
+            if (sheet) sheet.classList.add('is-scanning');
+
+            const t1 = setTimeout(function () { setScanStep(1); }, 550);
+            const t2 = setTimeout(function () { setScanStep(2); }, 1150);
+
+            let newDoc;
+            try {
+              newDoc = await analyzeWithGemini(state.draftTitle, rawText, state.draftImage);
+            } catch (e) {
+              const fallbackText = rawText || '实行弹性工作制不打卡；期权池丰厚，年底 16 薪起；试用期薪资八折，转正后再缴公积金。';
+              newDoc = localAnalyze(state.draftTitle, fallbackText);
+              showToast('已使用本地排雷引擎完成审阅');
+            }
+
+            clearTimeout(t1);
+            clearTimeout(t2);
+            setScanStep(3);
+
+            state.customDocs = [newDoc].concat(state.customDocs).slice(0, 20);
+            safeSaveJson(STORAGE_DOCS_KEY, state.customDocs);
+            state.isAnalyzing = false;
+            if (sheet) sheet.classList.remove('is-scanning');
+            loadDocument(newDoc);
+          });
+        }
+      }
+
+      async function sendChatQuestion(questionText) {
+        const q = (questionText || '').trim();
+        if (!q || state.isReplying) return;
+
+        const doc = state.activeDoc;
+        const meta = getDocMeta(doc.id);
+        const prevThread = meta.chats.slice();
+
+        meta.chats.push({ id: 'u-' + Date.now(), role: 'user', text: q });
+        persistDocMeta();
+        state.isReplying = true;
+        renderRightPane();
+
+        const reply = await askFollowupStructured(doc, prevThread, q);
+        meta.chats.push({
+          id: 'a-' + Date.now(),
+          role: 'assistant',
+          title: reply.title,
+          conclusion: reply.conclusion,
+          script: reply.script,
+          refIndex: reply.refIndex
+        });
+        persistDocMeta();
+        state.isReplying = false;
+        renderRightPane();
+      }
+
+      function autoResizeChatInput() {
+        const input = $('chatInput');
+        const sendBtn = $('chatSendBtn');
+        if (!input || !sendBtn) return;
+        input.style.height = 'auto';
+        input.style.height = Math.min(input.scrollHeight, 108) + 'px';
+        sendBtn.disabled = !input.value.trim() || state.isReplying;
+      }
+
+      function triggerCopyButtonFeedback(btn, defaultLabel) {
+        btn.classList.add('is-copied');
+        const labelSpan = btn.querySelector('span:last-child');
+        if (labelSpan) labelSpan.textContent = '已复制';
+        setTimeout(function () {
+          btn.classList.remove('is-copied');
+          if (labelSpan) labelSpan.textContent = defaultLabel;
+        }, 1500);
+      }
+
+      /* ======================================================================
+         7. Safe Initialization & Delegated Event Bindings
+         ====================================================================== */
+      function init() {
+        const toggleLeftBtn = $('toggleLeftBtn');
+        const newCheckBtn = $('newCheckBtn');
+        const historyBtn = $('historyBtn');
+        const toggleChatBtn = $('toggleChatBtn');
+        const closeChatBtn = $('closeChatBtn');
+        const rightBackdrop = $('rightBackdrop');
+        const closeDrawerBtn = $('closeDrawerBtn');
+        const drawerBackdrop = $('drawerBackdrop');
+        const copyAllBtn = $('copyAllBtn');
+        const accordionList = $('accordionList');
+        const paperContent = $('paperContent');
+        const paperSheet = $('paperSheet');
+        const chatThread = $('chatThread');
+        const chatForm = $('chatForm');
+        const chatInput = $('chatInput');
+        const drawerBody = $('drawerBody');
+
+        if (toggleLeftBtn) {
+          toggleLeftBtn.addEventListener('click', function () {
+            if (state.mode === 'compose') return;
+            state.leftCollapsed = !state.leftCollapsed;
+            syncLayoutClasses();
+          });
+        }
+
+        if (newCheckBtn) {
+          newCheckBtn.addEventListener('click', function () {
+            state.mode = 'compose';
+            state.rightOpen = false;
+            state.draftTitle = '';
+            state.draftText = '';
+            state.draftImage = null;
+            syncLayoutClasses();
+            renderCenterPane();
+          });
+        }
+
+        if (historyBtn) historyBtn.addEventListener('click', function () { setDrawerOpen(true); });
+        if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', function () { setDrawerOpen(false); });
+        if (drawerBackdrop) drawerBackdrop.addEventListener('click', function () { setDrawerOpen(false); });
+
+        if (toggleChatBtn) {
+          toggleChatBtn.addEventListener('click', function () {
+            setRightOpen(!state.rightOpen, !state.rightOpen);
+          });
+        }
+        if (closeChatBtn) closeChatBtn.addEventListener('click', function () { setRightOpen(false, false); });
+        if (rightBackdrop) rightBackdrop.addEventListener('click', function () { setRightOpen(false, false); });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            if (state.drawerOpen) setDrawerOpen(false);
+            else if (state.rightOpen && window.innerWidth < 1120) setRightOpen(false, false);
+          }
+        });
+
+        if (copyAllBtn) {
+          copyAllBtn.addEventListener('click', function () {
+            const scripts = getTotalScriptList();
+            if (!scripts.length) return;
+            const numbered = scripts.map(function (s, i) { return (i + 1) + '. ' + s; }).join('\n');
+            copyToClipboard(numbered);
+            copyAllBtn.classList.add('is-copied');
+            const lbl = $('copyAllLabel');
+            if (lbl) lbl.textContent = '已复制全部追问';
+            setTimeout(function () {
+              copyAllBtn.classList.remove('is-copied');
+              if (lbl) lbl.textContent = '复制全部 ' + getTotalScriptList().length + ' 句追问';
+            }, 1500);
+          });
+        }
+
+        if (accordionList) {
+          accordionList.addEventListener('click', function (e) {
+            const copyBtn = e.target.closest('[data-copy-text]');
+            if (copyBtn) {
+              e.stopPropagation();
+              copyToClipboard(copyBtn.getAttribute('data-copy-text') || '');
+              triggerCopyButtonFeedback(copyBtn, '复制');
+              return;
+            }
+
+            const removeBtn = e.target.closest('[data-remove-arch]');
+            if (removeBtn) {
+              e.stopPropagation();
+              removeArchivedItem(removeBtn.getAttribute('data-remove-arch'));
+              return;
+            }
+
+            const locateChatBtn = e.target.closest('[data-locate-chat]');
+            if (locateChatBtn) {
+              e.stopPropagation();
+              locateChatMessage(locateChatBtn.getAttribute('data-locate-chat'));
+              return;
+            }
+
+            const locateRefBtn = e.target.closest('[data-locate-ref]');
+            if (locateRefBtn) {
+              e.stopPropagation();
+              const idx = parseInt(locateRefBtn.getAttribute('data-locate-ref'), 10) - 1;
+              const f = (state.activeDoc.findings || [])[idx];
+              if (f) setActiveItem(f.id, 'left');
+              return;
+            }
+
+            const srcBtn = e.target.closest('[data-source-toggle]');
+            if (srcBtn) {
+              e.stopPropagation();
+              const id = srcBtn.getAttribute('data-source-toggle');
+              state.openSources[id] = !state.openSources[id];
+              const wrap = accordionList.querySelector('[data-source-wrap="' + id + '"]');
+              if (wrap) wrap.classList.toggle('is-open', state.openSources[id]);
+              const f = (state.activeDoc.findings || []).find(function (item) { return item.id === id; });
+              if (f) {
+                srcBtn.textContent = '知乎一线经验 · ' + f.zhihuAuthor + '（' + f.zhihuRole + '） · ' + (state.openSources[id] ? '收起原话 ▴' : '展开原话 ▾');
+              }
+              return;
+            }
+
+            const trigger = e.target.closest('[data-acc-trigger]');
+            if (trigger) setActiveItem(trigger.getAttribute('data-acc-trigger'), 'left');
+          });
+        }
+
+        if (paperContent) {
+          paperContent.addEventListener('click', function (e) {
+            if (e.target.closest('#editOriginalBtn')) {
+              state.mode = 'compose';
+              state.rightOpen = false;
+              state.draftTitle = state.activeDoc.title;
+              state.draftText = state.activeDoc.rawText;
+              state.draftImage = null;
+              syncLayoutClasses();
+              renderCenterPane();
+              return;
+            }
+            const span = e.target.closest('[data-trap-id]');
+            if (span) setActiveItem(span.getAttribute('data-trap-id'), 'center');
+          });
+        }
+
+        if (paperSheet) {
+          paperSheet.addEventListener('dragover', function (e) {
+            if (state.mode !== 'compose') return;
+            e.preventDefault();
+            paperSheet.classList.add('is-dragover');
+          });
+          paperSheet.addEventListener('dragleave', function () {
+            paperSheet.classList.remove('is-dragover');
+          });
+          paperSheet.addEventListener('drop', function (e) {
+            if (state.mode !== 'compose') return;
+            e.preventDefault();
+            paperSheet.classList.remove('is-dragover');
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+              handleImageFile(e.dataTransfer.files[0]);
+            }
+          });
+        }
+
+        if (chatThread) {
+          chatThread.addEventListener('click', function (e) {
+            const quickBtn = e.target.closest('[data-quick-prompt]');
+            if (quickBtn) {
+              sendChatQuestion(quickBtn.getAttribute('data-quick-prompt'));
+              return;
+            }
+
+            const copyBtn = e.target.closest('[data-copy-text]');
+            if (copyBtn) {
+              copyToClipboard(copyBtn.getAttribute('data-copy-text') || '');
+              triggerCopyButtonFeedback(copyBtn, '复制');
+              return;
+            }
+
+            const archBtn = e.target.closest('[data-archive-msg]');
+            if (archBtn) {
+              archiveChatMessage(archBtn.getAttribute('data-archive-msg'));
+              return;
+            }
+
+            const refBtn = e.target.closest('[data-ref-idx]');
+            if (refBtn) {
+              const idx = parseInt(refBtn.getAttribute('data-ref-idx'), 10) - 1;
+              const f = (state.activeDoc.findings || [])[idx];
+              if (f) {
+                setActiveItem(f.id, 'chat');
+                if (window.innerWidth < 1120) setRightOpen(false, false);
+              }
+            }
+          });
+        }
+
+        if (chatInput) {
+          chatInput.addEventListener('input', autoResizeChatInput);
+          chatInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              if (chatInput.value.trim() && !state.isReplying && chatForm) {
+                chatForm.dispatchEvent(new Event('submit', { cancelable: true }));
+              }
+            }
+          });
+        }
+
+        if (chatForm) {
+          chatForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const input = $('chatInput');
+            if (!input || state.isReplying) return;
+            const q = input.value.trim();
+            if (!q) return;
+            input.value = '';
+            autoResizeChatInput();
+            sendChatQuestion(q);
+          });
+        }
+
+        if (drawerBody) {
+          drawerBody.addEventListener('click', function (e) {
+            const delBtn = e.target.closest('[data-del-doc]');
+            if (delBtn) {
+              e.stopPropagation();
+              const delId = delBtn.getAttribute('data-del-doc');
+              state.customDocs = state.customDocs.filter(function (d) { return d.id !== delId; });
+              safeSaveJson(STORAGE_DOCS_KEY, state.customDocs);
+              delete state.docMeta[delId];
+              persistDocMeta();
+              if (state.activeDoc.id === delId) loadDocument(PRESETS[0]);
+              else renderHistoryDrawer();
+              return;
+            }
+            const item = e.target.closest('[data-select-doc]');
+            if (item) {
+              const id = item.getAttribute('data-select-doc');
+              const found = state.customDocs.concat(PRESETS).find(function (d) { return d.id === id; });
+              if (found) {
+                loadDocument(found);
+                setDrawerOpen(false);
+              }
+            }
+          });
+        }
+
+        // Initial Render: 画大饼 JD preset, Left Open (01 active), Right Closed
+        syncLayoutClasses();
+        renderLeftPane();
+        renderCenterPane();
+        renderRightPane();
+        renderHistoryDrawer();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+          try { init(); } catch (err) { console.error(err); }
+        });
+      } else {
+        try { init(); } catch (err) { console.error(err); }
+      }
+    })();
+  </script>
+</body>
+</html>

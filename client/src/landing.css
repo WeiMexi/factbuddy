@@ -1,0 +1,1651 @@
+/* ========================================================================
+       1. Design Tokens & Apple-Harmonized Warm Paper System
+       ======================================================================== */
+    .landing {
+      --bg-page: #F3F0EA;
+      --bg-card: #FFFEFC;
+      --bg-stone: #EAE6DE;
+      --bg-dark: #181715;
+      --ink-primary: #1F1E1B;
+      --ink-secondary: #6E6E73;
+      --ink-muted: #86868B;
+      --ink-on-dark: #F5F3EE;
+      --ink-on-dark-sub: rgba(245, 243, 238, 0.68);
+      --hairline: rgba(29, 29, 31, 0.08);
+      --hairline-strong: rgba(29, 29, 31, 0.14);
+      --vermilion: #C43C29;
+      --vermilion-hover: #A93221;
+      --vermilion-tint: rgba(196, 60, 41, 0.1);
+      --vermilion-glow: rgba(196, 60, 41, 0.28);
+
+      --r-outer: 28px;
+      --r-stage: 18px;
+      --r-inner: 10px;
+      --r-pill: 9999px;
+
+      --shadow-stage: 0 2px 6px rgba(29, 29, 31, 0.03), 0 18px 48px rgba(29, 29, 31, 0.07);
+      --shadow-card: 0 1px 3px rgba(29, 29, 31, 0.03), 0 10px 30px rgba(29, 29, 31, 0.045);
+      --shadow-float: 0 6px 20px rgba(29, 29, 31, 0.08);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-serif: "Songti SC", "Noto Serif SC", Georgia, serif;
+
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .landing *, .landing *::before, .landing *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    .landing {
+      scroll-behavior: smooth;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .landing {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .landing button, .landing input, .landing textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .landing button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .landing a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .landing h1, .landing h2, .landing h3 {
+      letter-spacing: -0.035em;
+      text-wrap: balance;
+    }
+
+    .landing p {
+      text-wrap: pretty;
+    }
+
+    .landing .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .landing .serif-paper {
+      font-family: var(--font-serif);
+    }
+
+    /* Focus visibility */
+    .landing :focus-visible {
+      outline: 2px solid var(--vermilion);
+      outline-offset: 2px;
+    }
+
+    /* Layout Containers */
+    .landing .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    .landing .container-wide {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* ========================================================================
+       2. Shared Buttons & Copy -> Check Cross-Fade
+       ======================================================================== */
+    .landing .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 44px;
+      padding: 0 24px;
+      border-radius: var(--r-pill);
+      font-size: 14.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 140ms var(--ease-out), box-shadow 180ms var(--ease-out);
+    }
+
+    .landing .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .landing .pill-primary {
+      background-color: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    .landing .pill-primary:hover {
+      background-color: #323236;
+    }
+
+    .landing .pill-vermilion {
+      background-color: var(--vermilion);
+      color: #FFFFFF;
+    }
+
+    .landing .pill-vermilion:hover {
+      background-color: var(--vermilion-hover);
+    }
+
+    .landing .pill-secondary {
+      background-color: rgba(29, 29, 31, 0.05);
+      color: var(--ink-primary);
+    }
+
+    .landing .pill-secondary:hover {
+      background-color: rgba(29, 29, 31, 0.09);
+    }
+
+    .landing .pill-sm {
+      height: 34px;
+      padding: 0 16px;
+      font-size: 13px;
+    }
+
+    .landing .copy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 13px;
+      border-radius: var(--r-pill);
+      background-color: var(--bg-page);
+      border: 1px solid var(--hairline);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .landing .copy-pill:hover {
+      border-color: var(--hairline-strong);
+      background-color: #FFFFFF;
+    }
+
+    .landing .copy-pill:active {
+      transform: scale(0.96);
+    }
+
+    .landing .copy-pill.is-copied {
+      background-color: var(--vermilion-tint);
+      border-color: rgba(196, 60, 41, 0.35);
+      color: var(--vermilion);
+    }
+
+    .landing .copy-stack {
+      position: relative;
+      display: inline-flex;
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+
+    .landing .copy-stack svg {
+      position: absolute;
+      inset: 0;
+      transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out), filter 240ms var(--ease-out);
+    }
+
+    .landing .copy-stack .ic-copy {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+
+    .landing .copy-stack .ic-check {
+      opacity: 0;
+      transform: scale(0.25);
+      filter: blur(4px);
+    }
+
+    .landing .copy-pill.is-copied .ic-copy {
+      opacity: 0;
+      transform: scale(0.25);
+      filter: blur(4px);
+    }
+
+    .landing .copy-pill.is-copied .ic-check {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+
+    /* Scroll-triggered Reveal (IntersectionObserver only) */
+    .landing .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 640ms var(--ease-apple), transform 640ms var(--ease-apple);
+    }
+
+    .landing .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .landing .reveal-delay-1 { transition-delay: 80ms; }
+    .landing .reveal-delay-2 { transition-delay: 160ms; }
+
+    /* ========================================================================
+       3. Apple-Style Frosted Sticky Navigation (56px)
+       ======================================================================== */
+    .landing .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 56px;
+      background: rgba(245, 243, 238, 0.78);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .landing .nav-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .landing .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
+    }
+
+    .landing .brand-wordmark {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .landing .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .landing .nav-link {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: color 160ms var(--ease-out);
+    }
+
+    .landing .nav-link:hover {
+      color: var(--ink-primary);
+    }
+
+    /* ========================================================================
+       4. Section 1: Hero Launch Stage (min-h 100dvh, top padding <= 72px)
+       ======================================================================== */
+    .landing .hero {
+      min-height: calc(100dvh - 56px);
+      padding: 56px 0 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .landing .hero-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 38px;
+    }
+
+    .landing .hero-title {
+      font-size: clamp(38px, 5vw, 60px);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ink-primary);
+    }
+
+    .landing .hero-sub {
+      margin: 16px auto 0;
+      max-width: 560px;
+      font-size: clamp(16px, 1.5vw, 18.5px);
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
+    .landing .hero-ctas {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Hero Floating Interactive Stage */
+    .landing .hero-stage-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .landing .hero-stage {
+      position: relative;
+      background-color: var(--bg-card);
+      border-radius: var(--r-outer);
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-stage);
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    /* Sweeping vermilion scanner beam on scenario switch */
+    .landing .hero-scanner {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--vermilion) 25%, var(--vermilion) 75%, transparent);
+      box-shadow: 0 2px 16px var(--vermilion-glow);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .landing .hero-stage.is-scanning .hero-scanner {
+      animation: heroScanBeam 620ms var(--ease-apple) forwards;
+    }
+
+    @keyframes heroScanBeam {
+      0% { transform: translateY(0); opacity: 0; }
+      18% { opacity: 1; }
+      82% { opacity: 1; }
+      100% { transform: translateY(360px); opacity: 0; }
+    }
+
+    .landing .hero-stage-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.92fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    /* Left Manuscript Specimen inside Hero Stage */
+    .landing .hero-paper {
+      background-color: #FAF9F6;
+      border-radius: var(--r-stage);
+      border: 1px solid var(--hairline);
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 310px;
+    }
+
+    .landing .hero-paper-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 18px;
+    }
+
+    .landing .hero-paper-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .landing .hero-paper-count {
+      font-size: 12px;
+      color: var(--vermilion);
+      background-color: var(--vermilion-tint);
+      padding: 3px 10px;
+      border-radius: var(--r-pill);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .landing .hero-manuscript {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 2;
+      color: var(--ink-primary);
+    }
+
+    /* Interactive Phrase with Animated SVG Red-Ink Stroke */
+    .landing .ink-phrase {
+      position: relative;
+      display: inline;
+      cursor: pointer;
+      padding: 2px 3px 3px;
+      border-radius: 5px;
+      background-color: rgba(29, 29, 31, 0.035);
+      transition: background-color 200ms var(--ease-out);
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+
+    .landing .ink-phrase:hover {
+      background-color: rgba(196, 60, 41, 0.06);
+    }
+
+    .landing .ink-phrase.is-active {
+      background-color: var(--vermilion-tint);
+    }
+
+    .landing .ink-phrase.is-pulsing {
+      animation: inkPulse 650ms var(--ease-out);
+    }
+
+    @keyframes inkPulse {
+      0% { background-color: rgba(196, 60, 41, 0.24); }
+      100% { background-color: var(--vermilion-tint); }
+    }
+
+    .landing .ink-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 4px;
+      padding: 0 5px;
+      height: 16px;
+      vertical-align: 2px;
+      border-radius: 4px;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1;
+      background-color: rgba(29, 29, 31, 0.1);
+      color: var(--ink-secondary);
+      transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), transform 220ms var(--ease-apple);
+    }
+
+    .landing .ink-phrase.is-active .ink-badge {
+      background-color: var(--vermilion);
+      color: #FFFFFF;
+      transform: scale(1.06);
+    }
+
+    .landing .ink-svg-underline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      width: 100%;
+      height: 6px;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .landing .ink-svg-underline path {
+      fill: none;
+      stroke: var(--vermilion);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-dasharray: 260;
+      stroke-dashoffset: 260;
+      transition: stroke-dashoffset 420ms var(--ease-apple);
+    }
+
+    .landing .ink-phrase.is-active .ink-svg-underline path {
+      stroke-dashoffset: 0;
+    }
+
+    .landing .hero-paper-hint {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Right Live Verdict + Counter-Script Card inside Hero Stage */
+    .landing .hero-verdict-card {
+      background-color: var(--bg-page);
+      border-radius: var(--r-stage);
+      padding: 24px 24px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .landing .hv-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .landing .hv-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background-color: var(--vermilion);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .landing .hv-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .landing .hv-analysis {
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.68;
+      color: var(--ink-secondary);
+    }
+
+    .landing .hv-zhihu {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--r-inner);
+      background-color: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--hairline);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
+    .landing .hv-zhihu strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .landing .hv-script-box {
+      background-color: var(--bg-card);
+      border-radius: var(--r-inner);
+      border: 1px solid var(--hairline);
+      padding: 14px 16px;
+    }
+
+    .landing .hv-script-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .landing .hv-script-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .landing .hv-script-text {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-primary);
+    }
+
+    /* Floating Bottom Capsule Switcher with Sliding Dark Pill Indicator */
+    .landing .capsule-nav-wrap {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .landing .capsule-switcher {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: var(--r-pill);
+      background-color: var(--bg-stone);
+      border: 1px solid var(--hairline);
+    }
+
+    .landing .capsule-indicator {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      border-radius: var(--r-pill);
+      background-color: var(--ink-primary);
+      transition: transform 320ms var(--ease-apple), width 320ms var(--ease-apple);
+      pointer-events: none;
+    }
+
+    .landing .capsule-btn {
+      position: relative;
+      z-index: 1;
+      height: 36px;
+      padding: 0 20px;
+      border-radius: var(--r-pill);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: color 200ms var(--ease-out);
+    }
+
+    .landing .capsule-btn.is-active {
+      color: #FFFFFF;
+    }
+
+    /* ========================================================================
+       5. Section 2: Interactive "红笔 X 光透镜" (Before/After Reveal)
+       ======================================================================== */
+    .landing .section-block {
+      padding: 96px 0;
+    }
+
+    .landing .section-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 44px;
+    }
+
+    .landing .section-title {
+      font-size: clamp(30px, 3.6vw, 44px);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink-primary);
+    }
+
+    .landing .section-sub {
+      margin-top: 12px;
+      font-size: 16.5px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
+    .landing .lens-stage {
+      position: relative;
+      --pos: 52%;
+      border-radius: var(--r-outer);
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-stage);
+      background-color: var(--bg-card);
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .landing .lens-layer {
+      padding: 52px 56px 56px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .landing .lens-layer-base {
+      background-color: var(--bg-card);
+      color: var(--ink-primary);
+    }
+
+    .landing .lens-layer-xray {
+      position: absolute;
+      inset: 0;
+      background-color: var(--bg-dark);
+      color: var(--ink-on-dark);
+      clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+      pointer-events: none;
+    }
+
+    .landing .lens-stage.is-animating .lens-layer-xray {
+      transition: clip-path 560ms var(--ease-apple);
+    }
+
+    .landing .lens-stage.is-animating .lens-divider {
+      transition: left 560ms var(--ease-apple);
+    }
+
+    .landing .lens-tag-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 26px;
+    }
+
+    .landing .lens-tag {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: var(--r-pill);
+    }
+
+    .landing .lens-layer-base .lens-tag {
+      background-color: var(--bg-stone);
+      color: var(--ink-secondary);
+    }
+
+    .landing .lens-layer-xray .lens-tag {
+      background-color: var(--vermilion);
+      color: #FFFFFF;
+    }
+
+    .landing .lens-copy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 44px;
+    }
+
+    .landing .lens-doc-block h3 {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      opacity: 0.6;
+    }
+
+    .landing .lens-sentence {
+      font-family: var(--font-serif);
+      font-size: clamp(18px, 2vw, 22px);
+      line-height: 2.15;
+    }
+
+    /* Proofreader X-ray annotations */
+    .landing .xray-word {
+      position: relative;
+      display: inline-block;
+      color: rgba(245, 243, 238, 0.45);
+      text-decoration: line-through;
+      text-decoration-color: var(--vermilion);
+      text-decoration-thickness: 2px;
+      margin: 0 2px;
+    }
+
+    .landing .xray-note {
+      display: inline-block;
+      margin: 0 4px 0 2px;
+      padding: 1px 8px;
+      border-radius: 6px;
+      background-color: var(--vermilion);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      vertical-align: 2px;
+    }
+
+    /* Vertical Vermilion Divider & Grabber Knob */
+    .landing .lens-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--pos);
+      width: 2px;
+      background-color: var(--vermilion);
+      transform: translateX(-1px);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .landing .lens-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border: 2px solid var(--vermilion);
+      box-shadow: 0 6px 22px rgba(29, 29, 31, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--vermilion);
+      pointer-events: auto;
+      cursor: ew-resize;
+      transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+    }
+
+    .landing .lens-knob:hover,
+    .landing .lens-stage.is-dragging .lens-knob {
+      transform: translate(-50%, -50%) scale(1.08);
+      box-shadow: 0 8px 26px rgba(196, 60, 41, 0.34);
+    }
+
+    .landing .lens-range-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 7;
+    }
+
+    .landing .lens-presets {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .landing .lens-preset-btn {
+      height: 34px;
+      padding: 0 16px;
+      border-radius: var(--r-pill);
+      background-color: var(--bg-stone);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .landing .lens-preset-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .landing .lens-preset-btn.is-active {
+      background-color: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    .landing .lens-preset-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ========================================================================
+       6. Section 3: Apple-Style Asymmetric Bento Grid (7+5 / 5+7)
+       ======================================================================== */
+    .landing .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .landing .bento-tile {
+      border-radius: var(--r-outer);
+      padding: 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 26px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-card);
+    }
+
+    .landing .bento-7 { grid-column: span 7; }
+    .landing .bento-5 { grid-column: span 5; }
+
+    .landing .bento-dark {
+      background-color: var(--bg-dark);
+      color: var(--ink-on-dark);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .landing .bento-light {
+      background-color: var(--bg-card);
+      color: var(--ink-primary);
+    }
+
+    .landing .bento-stone {
+      background-color: var(--bg-stone);
+      color: var(--ink-primary);
+    }
+
+    .landing .bento-dotgrid {
+      background-color: var(--bg-card);
+      background-image: radial-gradient(rgba(29, 29, 31, 0.08) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    .landing .bento-title {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .landing .bento-copy {
+      margin-top: 10px;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      max-width: 440px;
+    }
+
+    .landing .bento-dark .bento-copy {
+      color: var(--ink-on-dark-sub);
+    }
+
+    /* Tile 1 Visual: Dark Surface Editorial Fountain-Pen Focus */
+    .landing .bento-vis-dark {
+      position: relative;
+      border-radius: var(--r-stage);
+      background: #21201D;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 24px;
+      min-height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .landing .pen-stroke-anim {
+      stroke-dasharray: 240;
+      stroke-dashoffset: 240;
+      animation: drawGlowStroke 3.8s var(--ease-apple) infinite;
+    }
+
+    @keyframes drawGlowStroke {
+      0%, 15% { stroke-dashoffset: 240; opacity: 0.3; }
+      45%, 78% { stroke-dashoffset: 0; opacity: 1; }
+      95%, 100% { stroke-dashoffset: 0; opacity: 0.35; }
+    }
+
+    .landing .pen-nib-anim {
+      animation: glideNib 3.8s var(--ease-apple) infinite;
+    }
+
+    @keyframes glideNib {
+      0%, 15% { transform: translate(0px, 0px); }
+      45%, 78% { transform: translate(204px, 0px); }
+      95%, 100% { transform: translate(0px, 0px); }
+    }
+
+    .landing .draft-ring-spin {
+      transform-origin: 360px 52px;
+      animation: slowOrbit 18s linear infinite;
+    }
+
+    @keyframes slowOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Tile 2 Visual: Layered Community Evidence Cards Fanning on Hover */
+    .landing .bento-vis-evidence {
+      position: relative;
+      border-radius: var(--r-stage);
+      background-color: var(--bg-page);
+      border: 1px solid var(--hairline);
+      padding: 20px;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .landing .evidence-stack {
+      position: relative;
+      height: 146px;
+      margin-top: 8px;
+    }
+
+    .landing .ev-card {
+      position: absolute;
+      left: 0;
+      right: 0;
+      background-color: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-inner);
+      padding: 11px 14px;
+      box-shadow: 0 4px 14px rgba(29, 29, 31, 0.05);
+      transition: transform 340ms var(--ease-apple), box-shadow 340ms var(--ease-apple);
+    }
+
+    .landing .ev-card-1 { top: 0; z-index: 3; }
+    .landing .ev-card-2 { top: 28px; z-index: 2; transform: scale(0.96); opacity: 0.9; }
+    .landing .ev-card-3 { top: 54px; z-index: 1; transform: scale(0.92); opacity: 0.78; }
+
+    .landing .bento-tile:hover .ev-card-1 { transform: translateY(-6px); box-shadow: 0 10px 24px rgba(29, 29, 31, 0.08); }
+    .landing .bento-tile:hover .ev-card-2 { transform: translateY(16px) scale(0.98); opacity: 1; }
+    .landing .bento-tile:hover .ev-card-3 { transform: translateY(38px) scale(0.96); opacity: 0.95; }
+
+    .landing .ev-meta {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--vermilion);
+    }
+
+    .landing .ev-quote {
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Tile 3 Visual: Interactive Floating Counter-Script Bubble */
+    .landing .bento-vis-script {
+      border-radius: var(--r-stage);
+      background-color: var(--bg-card);
+      border: 1px solid var(--hairline);
+      padding: 20px;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .landing .bento-bubble-text {
+      font-size: 14.5px;
+      line-height: 1.68;
+      color: var(--ink-primary);
+    }
+
+    .landing .bento-bubble-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .landing .bento-bubble-to {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Tile 4 Visual: Kinetic Archive Glide (Right Chat -> Left Verdict) */
+    .landing .bento-vis-archive {
+      position: relative;
+      border-radius: var(--r-stage);
+      background-color: var(--bg-page);
+      border: 1px solid var(--hairline);
+      padding: 18px;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .landing .archive-diagram {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .landing .arch-mini-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-inner);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 126px;
+    }
+
+    .landing .arch-mini-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .landing .arch-count-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: var(--r-pill);
+      background-color: var(--bg-stone);
+      color: var(--ink-primary);
+      transition: background-color 240ms var(--ease-out), color 240ms var(--ease-out);
+    }
+
+    .landing .arch-count-pill.is-bumped {
+      background-color: var(--vermilion);
+      color: #FFFFFF;
+    }
+
+    .landing .arch-row-stub {
+      height: 16px;
+      border-radius: 4px;
+      background-color: var(--bg-page);
+    }
+
+    .landing .arch-docked-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background-color: var(--vermilion-tint);
+      color: var(--vermilion);
+      font-size: 11.5px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.95);
+      transition: opacity 320ms var(--ease-apple), transform 320ms var(--ease-apple);
+    }
+
+    .landing .arch-docked-row.is-docked {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .landing .arch-chat-token {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--hairline);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--ink-primary);
+    }
+
+    .landing .arch-arc-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .landing .arch-fly-dot {
+      opacity: 0;
+    }
+
+    .landing .bento-vis-archive.is-flying .arch-fly-dot {
+      animation: flyArcToken 680ms var(--ease-apple) forwards;
+    }
+
+    @keyframes flyArcToken {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.8); }
+      15% { opacity: 1; }
+      50% { transform: translate(-86px, -28px) scale(1.1); opacity: 1; }
+      90% { transform: translate(-172px, 16px) scale(0.95); opacity: 1; }
+      100% { transform: translate(-172px, 16px) scale(0.6); opacity: 0; }
+    }
+
+    .landing .archive-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .landing .archive-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* ========================================================================
+       7. Section 4: Interactive Architecture Stage (Gold Triangle)
+       ======================================================================== */
+    .landing .arch-stage-frame {
+      margin-top: 28px;
+      background-color: var(--bg-card);
+      border-radius: var(--r-outer);
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-stage);
+      padding: 18px;
+    }
+
+    .landing .arch-bezel {
+      border-radius: var(--r-stage);
+      background-color: var(--bg-page);
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+    }
+
+    .landing .arch-topbar {
+      height: 36px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--hairline);
+      background-color: #FAF9F6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .landing .arch-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .landing .arch-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: rgba(29, 29, 31, 0.14);
+    }
+
+    .landing .arch-mode-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .landing .arch-panes {
+      display: flex;
+      height: 290px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .landing .mini-pane {
+      height: 100%;
+      overflow: hidden;
+      transition: flex-basis 420ms var(--ease-apple), width 420ms var(--ease-apple), opacity 300ms var(--ease-out), padding 420ms var(--ease-apple);
+    }
+
+    .landing .mini-left {
+      flex: 0 0 34%;
+      background-color: #FAF9F6;
+      border-right: 1px solid var(--hairline);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .landing .mini-center {
+      flex: 1 1 auto;
+      background-color: var(--bg-page);
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .landing .mini-paper {
+      width: 100%;
+      max-width: 360px;
+      height: 100%;
+      background-color: var(--bg-card);
+      border-radius: var(--r-inner);
+      border: 1px solid var(--hairline);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 16px rgba(29, 29, 31, 0.04);
+    }
+
+    .landing .mini-right {
+      flex: 0 0 0%;
+      opacity: 0;
+      padding: 0;
+      background-color: #FAF9F6;
+      border-left: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Mode states */
+    .landing .arch-panes[data-mode="focus"] .mini-left {
+      flex-basis: 0%;
+      opacity: 0;
+      padding: 0;
+      border-right-color: transparent;
+    }
+
+    .landing .arch-panes[data-mode="triple"] .mini-left {
+      flex-basis: 28%;
+    }
+
+    .landing .arch-panes[data-mode="triple"] .mini-right {
+      flex-basis: 28%;
+      opacity: 1;
+      padding: 18px;
+      border-left-color: var(--hairline);
+    }
+
+    .landing .sk-line {
+      height: 8px;
+      border-radius: 4px;
+      background-color: rgba(29, 29, 31, 0.09);
+    }
+
+    .landing .sk-line-dark {
+      height: 10px;
+      border-radius: 5px;
+      background-color: rgba(29, 29, 31, 0.22);
+    }
+
+    .landing .sk-line-red {
+      height: 10px;
+      border-radius: 5px;
+      background-color: var(--vermilion-tint);
+      border-bottom: 2px solid var(--vermilion);
+    }
+
+    .landing .sk-card {
+      border-radius: 8px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--hairline);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .landing .arch-caption {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      min-height: 24px;
+    }
+
+    /* ========================================================================
+       8. Section 5: Live Playground & Minimal Footer
+       ======================================================================== */
+    .landing .playground-card {
+      max-width: 820px;
+      margin: 0 auto;
+      position: relative;
+      background-color: var(--bg-card);
+      border-radius: var(--r-outer);
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-stage);
+      padding: 32px;
+      overflow: hidden;
+    }
+
+    .landing .pg-scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent, var(--vermilion) 25%, var(--vermilion) 75%, transparent);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .landing .playground-card.is-scanning .pg-scan-line {
+      animation: pgScan 600ms var(--ease-apple) forwards;
+    }
+
+    @keyframes pgScan {
+      0% { transform: translateY(0); opacity: 0; }
+      20% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(260px); opacity: 0; }
+    }
+
+    .landing .pg-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 12px;
+    }
+
+    .landing .pg-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .landing .pg-chip {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      background-color: var(--bg-page);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-pill);
+      padding: 6px 14px;
+      transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out), background-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .landing .pg-chip:hover {
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
+      background-color: #FFFFFF;
+    }
+
+    .landing .pg-chip:active {
+      transform: scale(0.96);
+    }
+
+    .landing .pg-textarea {
+      width: 100%;
+      min-height: 112px;
+      padding: 16px 18px;
+      border-radius: var(--r-stage);
+      border: 1px solid var(--hairline-strong);
+      background-color: #FAF9F6;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--ink-primary);
+      resize: vertical;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .landing .pg-textarea:focus {
+      outline: none;
+      border-color: var(--vermilion);
+      background-color: #FFFFFF;
+    }
+
+    .landing .pg-actions {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .landing .pg-note {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .landing .pg-result {
+      display: none;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .landing .pg-result.is-open {
+      display: block;
+    }
+
+    .landing .pg-result-quote {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      line-height: 1.9;
+      color: var(--ink-primary);
+      margin-bottom: 14px;
+    }
+
+    .landing .pg-mark {
+      background-color: var(--vermilion-tint);
+      border-bottom: 2px solid var(--vermilion);
+      padding: 1px 2px;
+      border-radius: 3px;
+    }
+
+    .landing .pg-verdict {
+      font-size: 14.5px;
+      line-height: 1.68;
+      color: var(--ink-secondary);
+      margin-bottom: 16px;
+    }
+
+    .landing .pg-result-foot {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    /* Minimal Apple Footer */
+    .landing .site-footer {
+      border-top: 1px solid var(--hairline);
+      padding: 28px 0 36px;
+    }
+
+    .landing .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .landing .footer-brand {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* ========================================================================
+       9. Apple-Style Translucent Transition Modal
+       ======================================================================== */
+    .landing .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(29, 29, 31, 0.34);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    .landing .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .landing .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: var(--r-outer);
+      border: 1px solid var(--hairline);
+      box-shadow: 0 24px 60px rgba(29, 29, 31, 0.2);
+      padding: 32px;
+      text-align: center;
+      transform: scale(0.95) translateY(8px);
+      transition: transform 260ms var(--ease-apple);
+    }
+
+    .landing .modal-backdrop.is-open .modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .landing .modal-title {
+      margin-top: 14px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .landing .modal-desc {
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+    }
+
+    .landing .modal-actions {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ========================================================================
+       10. Responsive & Reduced Motion
+       ======================================================================== */
+    @media (max-width: 900px) {
+      .landing .hero-stage-grid,
+      .landing .lens-copy-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .landing .lens-layer {
+        padding: 32px 26px 36px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .landing .container,
+      .landing .container-wide {
+        padding: 0 18px;
+      }
+      .landing .nav-links {
+        display: none;
+      }
+      .landing .hero {
+        padding: 36px 0 48px;
+      }
+      .landing .section-block {
+        padding: 64px 0;
+      }
+      .landing .bento-7,
+      .landing .bento-5 {
+        grid-column: span 12;
+      }
+      .landing .bento-tile {
+        padding: 24px;
+      }
+      .landing .archive-diagram {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .landing .arch-arc-svg {
+        display: none;
+      }
+      .landing .playground-card {
+        padding: 22px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .landing {
+        scroll-behavior: auto;
+      }
+      .landing *, .landing *::before, .landing *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .landing .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }

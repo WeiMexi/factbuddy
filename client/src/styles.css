@@ -1,0 +1,51 @@
+@import "./landing.css";
+@import "./review.css";
+
+html, body, #root { height: 100%; margin: 0; }
+html { background: #F3F0EA; }
+html:has(.landing) { scroll-behavior: smooth; }
+html:has(.review) { overflow: hidden; }
+html.paper-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+html.paper-scroll:hover { scrollbar-color: #CFC6B8 transparent; }
+html.paper-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+html.paper-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 5px; }
+html.paper-scroll:hover::-webkit-scrollbar-thumb { background: #CFC6B8; }
+.landing nav a:focus-visible, .landing button:focus-visible, .landing .ink-phrase:focus-visible,
+.review button:focus-visible, .review [role="button"]:focus-visible {
+  outline: 1px solid #C43C29;
+  outline-offset: 3px;
+}
+.landing .pg-textarea { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.landing .pg-textarea::-webkit-scrollbar { width: 5px; }
+.landing .pg-textarea:hover::-webkit-scrollbar-thumb { background: #CFC6B8; border-radius: 5px; }
+.review { height: 100dvh; }
+.review .app-shell { height: 100%; }
+.review .drawer-select { display: block; text-align: left; min-width: 0; flex: 1; }
+.review .acc-truth, .review .script-text, .review .source-quote, .review .paper-body, .review .msg-user, .review .msg-assistant-body { overflow-wrap: anywhere; }
+.review .top-btn:disabled, .review .left-toggle-btn:disabled { cursor: default; opacity: 0.65; }
+
+@media (min-width: 1120px) {
+  .review .workspace .left-pane { min-width: 0; max-width: none; }
+  .review .workspace.right-open .left-pane { width: 30%; min-width: 0; max-width: none; }
+  .review .workspace.right-open .right-pane { width: 29%; min-width: 0; max-width: none; }
+  .review .workspace.left-collapsed .left-pane, .review .workspace.compose-mode .left-pane { width: 0; }
+}
+@media (max-width: 1119px) {
+  .review .right-pane-inner { min-width: 0; }
+  .review .right-pane { height: auto; }
+}
+@media (max-width: 480px) {
+  .review .top-left, .review .top-right { gap: 5px; }
+  .review .brand-title { font-size: 12px; }
+  .review .top-btn { padding-inline: 5px; font-size: 11px; gap: 3px; }
+  .review .left-toggle-hint { font-size: 10px; }
+  .review .top-btn:not(.top-btn-chat) svg { display: none; }
+  .review .right-open .paper-sheet { padding: 24px 20px; }
+}
+@media (pointer: coarse) {
+  .review .acc-remove-btn, .review .drawer-del-btn { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.landing) { scroll-behavior: auto; }
+}
+

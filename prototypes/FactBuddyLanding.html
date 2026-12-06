@@ -1,0 +1,2632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>知乎清醒搭子 · FactBuddy</title>
+  <style>
+    /* ========================================================================
+       1. Design Tokens & Apple-Harmonized Warm Paper System
+       ======================================================================== */
+    :root {
+      --bg-page: #F5F3EE;
+      --bg-card: #FFFFFF;
+      --bg-stone: #EAE6DE;
+      --bg-dark: #181715;
+      --ink-primary: #1D1D1F;
+      --ink-secondary: #6E6E73;
+      --ink-muted: #86868B;
+      --ink-on-dark: #F5F3EE;
+      --ink-on-dark-sub: rgba(245, 243, 238, 0.68);
+      --hairline: rgba(29, 29, 31, 0.08);
+      --hairline-strong: rgba(29, 29, 31, 0.14);
+      --vermilion: #C43C29;
+      --vermilion-hover: #A93221;
+      --vermilion-tint: rgba(196, 60, 41, 0.1);
+      --vermilion-glow: rgba(196, 60, 41, 0.28);
+
+      --r-outer: 28px;
+      --r-stage: 18px;
+      --r-inner: 10px;
+      --r-pill: 9999px;
+
+      --shadow-stage: 0 2px 6px rgba(29, 29, 31, 0.03), 0 18px 48px rgba(29, 29, 31, 0.07);
+      --shadow-card: 0 1px 3px rgba(29, 29, 31, 0.03), 0 10px 30px rgba(29, 29, 31, 0.045);
+      --shadow-float: 0 6px 20px rgba(29, 29, 31, 0.08);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-serif: "Songti SC", "Noto Serif SC", Georgia, serif;
+
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    h1, h2, h3 {
+      letter-spacing: -0.035em;
+      text-wrap: balance;
+    }
+
+    p {
+      text-wrap: pretty;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .serif-paper {
+      font-family: var(--font-serif);
+    }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid var(--vermilion);
+      outline-offset: 2px;
+    }
+
+    /* Layout Containers */
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    .container-wide {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* ========================================================================
+       2. Shared Buttons & Copy -> Check Cross-Fade
+       ======================================================================== */
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 44px;
+      padding: 0 24px;
+      border-radius: var(--r-pill);
+      font-size: 14.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 140ms var(--ease-out), box-shadow 180ms var(--ease-out);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pill-primary {
+      background-color: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    .pill-primary:hover {
+      background-color: #323236;
+    }
+
+    .pill-vermilion {
+      background-color: var(--vermilion);
+      color: #FFFFFF;
+    }
+
+    .pill-vermilion:hover {
+      background-color: var(--vermilion-hover);
+    }
+
+    .pill-secondary {
+      background-color: rgba(29, 29, 31, 0.05);
+      color: var(--ink-primary);
+    }
+
+    .pill-secondary:hover {
+      background-color: rgba(29, 29, 31, 0.09);
+    }
+
+    .pill-sm {
+      height: 34px;
+      padding: 0 16px;
+      font-size: 13px;
+    }
+
+    .copy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 13px;
+      border-radius: var(--r-pill);
+      background-color: var(--bg-page);
+      border: 1px solid var(--hairline);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .copy-pill:hover {
+      border-color: var(--hairline-strong);
+      background-color: #FFFFFF;
+    }
+
+    .copy-pill:active {
+      transform: scale(0.96);
+    }
+
+    .copy-pill.is-copied {
+      background-color: var(--vermilion-tint);
+      border-color: rgba(196, 60, 41, 0.35);
+      color: var(--vermilion);
+    }
+
+    .copy-stack {
+      position: relative;
+      display: inline-flex;
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+
+    .copy-stack svg {
+      position: absolute;
+      inset: 0;
+      transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out), filter 240ms var(--ease-out);
+    }
+
+    .copy-stack .ic-copy {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+
+    .copy-stack .ic-check {
+      opacity: 0;
+      transform: scale(0.25);
+      filter: blur(4px);
+    }
+
+    .copy-pill.is-copied .ic-copy {
+      opacity: 0;
+      transform: scale(0.25);
+      filter: blur(4px);
+    }
+
+    .copy-pill.is-copied .ic-check {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+
+    /* Scroll-triggered Reveal (IntersectionObserver only) */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 640ms var(--ease-apple), transform 640ms var(--ease-apple);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 80ms; }
+    .reveal-delay-2 { transition-delay: 160ms; }
+
+    /* ========================================================================
+       3. Apple-Style Frosted Sticky Navigation (56px)
+       ======================================================================== */
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 56px;
+      background: rgba(245, 243, 238, 0.78);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .nav-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
+    }
+
+    .brand-wordmark {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .nav-link {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: color 160ms var(--ease-out);
+    }
+
+    .nav-link:hover {
+      color: var(--ink-primary);
+    }
+
+    /* ========================================================================
+       4. Section 1: Hero Launch Stage (min-h 100dvh, top padding <= 72px)
+       ======================================================================== */
+    .hero {
+      min-height: calc(100dvh - 56px);
+      padding: 56px 0 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hero-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 38px;
+    }
+
+    .hero-title {
+      font-size: clamp(38px, 5vw, 60px);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ink-primary);
+    }
+
+    .hero-sub {
+      margin: 16px auto 0;
+      max-width: 560px;
+      font-size: clamp(16px, 1.5vw, 18.5px);
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
+    .hero-ctas {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Hero Floating Interactive Stage */
+    .hero-stage-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .hero-stage {
+      position: relative;
+      background-color: var(--bg-card);
+      border-radius: var(--r-outer);
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-stage);
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    /* Sweeping vermilion scanner beam on scenario switch */
+    .hero-scanner {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--vermilion) 25%, var(--vermilion) 75%, transparent);
+      box-shadow: 0 2px 16px var(--vermilion-glow);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hero-stage.is-scanning .hero-scanner {
+      animation: heroScanBeam 620ms var(--ease-apple) forwards;
+    }
+
+    @keyframes heroScanBeam {
+      0% { transform: translateY(0); opacity: 0; }
+      18% { opacity: 1; }
+      82% { opacity: 1; }
+      100% { transform: translateY(360px); opacity: 0; }
+    }
+
+    .hero-stage-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.92fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    /* Left Manuscript Specimen inside Hero Stage */
+    .hero-paper {
+      background-color: #FAF9F6;
+      border-radius: var(--r-stage);
+      border: 1px solid var(--hairline);
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 310px;
+    }
+
+    .hero-paper-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 18px;
+    }
+
+    .hero-paper-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .hero-paper-count {
+      font-size: 12px;
+      color: var(--vermilion);
+      background-color: var(--vermilion-tint);
+      padding: 3px 10px;
+      border-radius: var(--r-pill);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .hero-manuscript {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 2;
+      color: var(--ink-primary);
+    }
+
+    /* Interactive Phrase with Animated SVG Red-Ink Stroke */
+    .ink-phrase {
+      position: relative;
+      display: inline;
+      cursor: pointer;
+      padding: 2px 3px 3px;
+      border-radius: 5px;
+      background-color: rgba(29, 29, 31, 0.035);
+      transition: background-color 200ms var(--ease-out);
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+
+    .ink-phrase:hover {
+      background-color: rgba(196, 60, 41, 0.06);
+    }
+
+    .ink-phrase.is-active {
+      background-color: var(--vermilion-tint);
+    }
+
+    .ink-phrase.is-pulsing {
+      animation: inkPulse 650ms var(--ease-out);
+    }
+
+    @keyframes inkPulse {
+      0% { background-color: rgba(196, 60, 41, 0.24); }
+      100% { background-color: var(--vermilion-tint); }
+    }
+
+    .ink-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 4px;
+      padding: 0 5px;
+      height: 16px;
+      vertical-align: 2px;
+      border-radius: 4px;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1;
+      background-color: rgba(29, 29, 31, 0.1);
+      color: var(--ink-secondary);
+      transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), transform 220ms var(--ease-apple);
+    }
+
+    .ink-phrase.is-active .ink-badge {
+      background-color: var(--vermilion);
+      color: #FFFFFF;
+      transform: scale(1.06);
+    }
+
+    .ink-svg-underline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      width: 100%;
+      height: 6px;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .ink-svg-underline path {
+      fill: none;
+      stroke: var(--vermilion);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-dasharray: 260;
+      stroke-dashoffset: 260;
+      transition: stroke-dashoffset 420ms var(--ease-apple);
+    }
+
+    .ink-phrase.is-active .ink-svg-underline path {
+      stroke-dashoffset: 0;
+    }
+
+    .hero-paper-hint {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Right Live Verdict + Counter-Script Card inside Hero Stage */
+    .hero-verdict-card {
+      background-color: var(--bg-page);
+      border-radius: var(--r-stage);
+      padding: 24px 24px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hv-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .hv-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background-color: var(--vermilion);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .hv-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .hv-analysis {
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.68;
+      color: var(--ink-secondary);
+    }
+
+    .hv-zhihu {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--r-inner);
+      background-color: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--hairline);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
+    .hv-zhihu strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .hv-script-box {
+      background-color: var(--bg-card);
+      border-radius: var(--r-inner);
+      border: 1px solid var(--hairline);
+      padding: 14px 16px;
+    }
+
+    .hv-script-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .hv-script-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .hv-script-text {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-primary);
+    }
+
+    /* Floating Bottom Capsule Switcher with Sliding Dark Pill Indicator */
+    .capsule-nav-wrap {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .capsule-switcher {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: var(--r-pill);
+      background-color: var(--bg-stone);
+      border: 1px solid var(--hairline);
+    }
+
+    .capsule-indicator {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      border-radius: var(--r-pill);
+      background-color: var(--ink-primary);
+      transition: transform 320ms var(--ease-apple), width 320ms var(--ease-apple);
+      pointer-events: none;
+    }
+
+    .capsule-btn {
+      position: relative;
+      z-index: 1;
+      height: 36px;
+      padding: 0 20px;
+      border-radius: var(--r-pill);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: color 200ms var(--ease-out);
+    }
+
+    .capsule-btn.is-active {
+      color: #FFFFFF;
+    }
+
+    /* ========================================================================
+       5. Section 2: Interactive "红笔 X 光透镜" (Before/After Reveal)
+       ======================================================================== */
+    .section-block {
+      padding: 96px 0;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 44px;
+    }
+
+    .section-title {
+      font-size: clamp(30px, 3.6vw, 44px);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink-primary);
+    }
+
+    .section-sub {
+      margin-top: 12px;
+      font-size: 16.5px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
+    .lens-stage {
+      position: relative;
+      --pos: 52%;
+      border-radius: var(--r-outer);
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-stage);
+      background-color: var(--bg-card);
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .lens-layer {
+      padding: 52px 56px 56px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .lens-layer-base {
+      background-color: var(--bg-card);
+      color: var(--ink-primary);
+    }
+
+    .lens-layer-xray {
+      position: absolute;
+      inset: 0;
+      background-color: var(--bg-dark);
+      color: var(--ink-on-dark);
+      clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+      pointer-events: none;
+    }
+
+    .lens-stage.is-animating .lens-layer-xray {
+      transition: clip-path 560ms var(--ease-apple);
+    }
+
+    .lens-stage.is-animating .lens-divider {
+      transition: left 560ms var(--ease-apple);
+    }
+
+    .lens-tag-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 26px;
+    }
+
+    .lens-tag {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: var(--r-pill);
+    }
+
+    .lens-layer-base .lens-tag {
+      background-color: var(--bg-stone);
+      color: var(--ink-secondary);
+    }
+
+    .lens-layer-xray .lens-tag {
+      background-color: var(--vermilion);
+      color: #FFFFFF;
+    }
+
+    .lens-copy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 44px;
+    }
+
+    .lens-doc-block h3 {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      opacity: 0.6;
+    }
+
+    .lens-sentence {
+      font-family: var(--font-serif);
+      font-size: clamp(18px, 2vw, 22px);
+      line-height: 2.15;
+    }
+
+    /* Proofreader X-ray annotations */
+    .xray-word {
+      position: relative;
+      display: inline-block;
+      color: rgba(245, 243, 238, 0.45);
+      text-decoration: line-through;
+      text-decoration-color: var(--vermilion);
+      text-decoration-thickness: 2px;
+      margin: 0 2px;
+    }
+
+    .xray-note {
+      display: inline-block;
+      margin: 0 4px 0 2px;
+      padding: 1px 8px;
+      border-radius: 6px;
+      background-color: var(--vermilion);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      vertical-align: 2px;
+    }
+
+    /* Vertical Vermilion Divider & Grabber Knob */
+    .lens-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--pos);
+      width: 2px;
+      background-color: var(--vermilion);
+      transform: translateX(-1px);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .lens-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border: 2px solid var(--vermilion);
+      box-shadow: 0 6px 22px rgba(29, 29, 31, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--vermilion);
+      pointer-events: auto;
+      cursor: ew-resize;
+      transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+    }
+
+    .lens-knob:hover,
+    .lens-stage.is-dragging .lens-knob {
+      transform: translate(-50%, -50%) scale(1.08);
+      box-shadow: 0 8px 26px rgba(196, 60, 41, 0.34);
+    }
+
+    .lens-range-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 7;
+    }
+
+    .lens-presets {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .lens-preset-btn {
+      height: 34px;
+      padding: 0 16px;
+      border-radius: var(--r-pill);
+      background-color: var(--bg-stone);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .lens-preset-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .lens-preset-btn.is-active {
+      background-color: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    .lens-preset-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ========================================================================
+       6. Section 3: Apple-Style Asymmetric Bento Grid (7+5 / 5+7)
+       ======================================================================== */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .bento-tile {
+      border-radius: var(--r-outer);
+      padding: 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 26px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-card);
+    }
+
+    .bento-7 { grid-column: span 7; }
+    .bento-5 { grid-column: span 5; }
+
+    .bento-dark {
+      background-color: var(--bg-dark);
+      color: var(--ink-on-dark);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .bento-light {
+      background-color: var(--bg-card);
+      color: var(--ink-primary);
+    }
+
+    .bento-stone {
+      background-color: var(--bg-stone);
+      color: var(--ink-primary);
+    }
+
+    .bento-dotgrid {
+      background-color: var(--bg-card);
+      background-image: radial-gradient(rgba(29, 29, 31, 0.08) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    .bento-title {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .bento-copy {
+      margin-top: 10px;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      max-width: 440px;
+    }
+
+    .bento-dark .bento-copy {
+      color: var(--ink-on-dark-sub);
+    }
+
+    /* Tile 1 Visual: Dark Surface Editorial Fountain-Pen Focus */
+    .bento-vis-dark {
+      position: relative;
+      border-radius: var(--r-stage);
+      background: #21201D;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 24px;
+      min-height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .pen-stroke-anim {
+      stroke-dasharray: 240;
+      stroke-dashoffset: 240;
+      animation: drawGlowStroke 3.8s var(--ease-apple) infinite;
+    }
+
+    @keyframes drawGlowStroke {
+      0%, 15% { stroke-dashoffset: 240; opacity: 0.3; }
+      45%, 78% { stroke-dashoffset: 0; opacity: 1; }
+      95%, 100% { stroke-dashoffset: 0; opacity: 0.35; }
+    }
+
+    .pen-nib-anim {
+      animation: glideNib 3.8s var(--ease-apple) infinite;
+    }
+
+    @keyframes glideNib {
+      0%, 15% { transform: translate(0px, 0px); }
+      45%, 78% { transform: translate(204px, 0px); }
+      95%, 100% { transform: translate(0px, 0px); }
+    }
+
+    .draft-ring-spin {
+      transform-origin: 360px 52px;
+      animation: slowOrbit 18s linear infinite;
+    }
+
+    @keyframes slowOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Tile 2 Visual: Layered Community Evidence Cards Fanning on Hover */
+    .bento-vis-evidence {
+      position: relative;
+      border-radius: var(--r-stage);
+      background-color: var(--bg-page);
+      border: 1px solid var(--hairline);
+      padding: 20px;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .evidence-stack {
+      position: relative;
+      height: 146px;
+      margin-top: 8px;
+    }
+
+    .ev-card {
+      position: absolute;
+      left: 0;
+      right: 0;
+      background-color: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-inner);
+      padding: 11px 14px;
+      box-shadow: 0 4px 14px rgba(29, 29, 31, 0.05);
+      transition: transform 340ms var(--ease-apple), box-shadow 340ms var(--ease-apple);
+    }
+
+    .ev-card-1 { top: 0; z-index: 3; }
+    .ev-card-2 { top: 28px; z-index: 2; transform: scale(0.96); opacity: 0.9; }
+    .ev-card-3 { top: 54px; z-index: 1; transform: scale(0.92); opacity: 0.78; }
+
+    .bento-tile:hover .ev-card-1 { transform: translateY(-6px); box-shadow: 0 10px 24px rgba(29, 29, 31, 0.08); }
+    .bento-tile:hover .ev-card-2 { transform: translateY(16px) scale(0.98); opacity: 1; }
+    .bento-tile:hover .ev-card-3 { transform: translateY(38px) scale(0.96); opacity: 0.95; }
+
+    .ev-meta {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--vermilion);
+    }
+
+    .ev-quote {
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Tile 3 Visual: Interactive Floating Counter-Script Bubble */
+    .bento-vis-script {
+      border-radius: var(--r-stage);
+      background-color: var(--bg-card);
+      border: 1px solid var(--hairline);
+      padding: 20px;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bento-bubble-text {
+      font-size: 14.5px;
+      line-height: 1.68;
+      color: var(--ink-primary);
+    }
+
+    .bento-bubble-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bento-bubble-to {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Tile 4 Visual: Kinetic Archive Glide (Right Chat -> Left Verdict) */
+    .bento-vis-archive {
+      position: relative;
+      border-radius: var(--r-stage);
+      background-color: var(--bg-page);
+      border: 1px solid var(--hairline);
+      padding: 18px;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .archive-diagram {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .arch-mini-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-inner);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 126px;
+    }
+
+    .arch-mini-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .arch-count-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: var(--r-pill);
+      background-color: var(--bg-stone);
+      color: var(--ink-primary);
+      transition: background-color 240ms var(--ease-out), color 240ms var(--ease-out);
+    }
+
+    .arch-count-pill.is-bumped {
+      background-color: var(--vermilion);
+      color: #FFFFFF;
+    }
+
+    .arch-row-stub {
+      height: 16px;
+      border-radius: 4px;
+      background-color: var(--bg-page);
+    }
+
+    .arch-docked-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background-color: var(--vermilion-tint);
+      color: var(--vermilion);
+      font-size: 11.5px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.95);
+      transition: opacity 320ms var(--ease-apple), transform 320ms var(--ease-apple);
+    }
+
+    .arch-docked-row.is-docked {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .arch-chat-token {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--hairline);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--ink-primary);
+    }
+
+    .arch-arc-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .arch-fly-dot {
+      opacity: 0;
+    }
+
+    .bento-vis-archive.is-flying .arch-fly-dot {
+      animation: flyArcToken 680ms var(--ease-apple) forwards;
+    }
+
+    @keyframes flyArcToken {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.8); }
+      15% { opacity: 1; }
+      50% { transform: translate(-86px, -28px) scale(1.1); opacity: 1; }
+      90% { transform: translate(-172px, 16px) scale(0.95); opacity: 1; }
+      100% { transform: translate(-172px, 16px) scale(0.6); opacity: 0; }
+    }
+
+    .archive-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .archive-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* ========================================================================
+       7. Section 4: Interactive Architecture Stage (Gold Triangle)
+       ======================================================================== */
+    .arch-stage-frame {
+      margin-top: 28px;
+      background-color: var(--bg-card);
+      border-radius: var(--r-outer);
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-stage);
+      padding: 18px;
+    }
+
+    .arch-bezel {
+      border-radius: var(--r-stage);
+      background-color: var(--bg-page);
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+    }
+
+    .arch-topbar {
+      height: 36px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--hairline);
+      background-color: #FAF9F6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .arch-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .arch-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: rgba(29, 29, 31, 0.14);
+    }
+
+    .arch-mode-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .arch-panes {
+      display: flex;
+      height: 290px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .mini-pane {
+      height: 100%;
+      overflow: hidden;
+      transition: flex-basis 420ms var(--ease-apple), width 420ms var(--ease-apple), opacity 300ms var(--ease-out), padding 420ms var(--ease-apple);
+    }
+
+    .mini-left {
+      flex: 0 0 34%;
+      background-color: #FAF9F6;
+      border-right: 1px solid var(--hairline);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mini-center {
+      flex: 1 1 auto;
+      background-color: var(--bg-page);
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-paper {
+      width: 100%;
+      max-width: 360px;
+      height: 100%;
+      background-color: var(--bg-card);
+      border-radius: var(--r-inner);
+      border: 1px solid var(--hairline);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 16px rgba(29, 29, 31, 0.04);
+    }
+
+    .mini-right {
+      flex: 0 0 0%;
+      opacity: 0;
+      padding: 0;
+      background-color: #FAF9F6;
+      border-left: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Mode states */
+    .arch-panes[data-mode="focus"] .mini-left {
+      flex-basis: 0%;
+      opacity: 0;
+      padding: 0;
+      border-right-color: transparent;
+    }
+
+    .arch-panes[data-mode="triple"] .mini-left {
+      flex-basis: 28%;
+    }
+
+    .arch-panes[data-mode="triple"] .mini-right {
+      flex-basis: 28%;
+      opacity: 1;
+      padding: 18px;
+      border-left-color: var(--hairline);
+    }
+
+    .sk-line {
+      height: 8px;
+      border-radius: 4px;
+      background-color: rgba(29, 29, 31, 0.09);
+    }
+
+    .sk-line-dark {
+      height: 10px;
+      border-radius: 5px;
+      background-color: rgba(29, 29, 31, 0.22);
+    }
+
+    .sk-line-red {
+      height: 10px;
+      border-radius: 5px;
+      background-color: var(--vermilion-tint);
+      border-bottom: 2px solid var(--vermilion);
+    }
+
+    .sk-card {
+      border-radius: 8px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--hairline);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .arch-caption {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      min-height: 24px;
+    }
+
+    /* ========================================================================
+       8. Section 5: Live Playground & Minimal Footer
+       ======================================================================== */
+    .playground-card {
+      max-width: 820px;
+      margin: 0 auto;
+      position: relative;
+      background-color: var(--bg-card);
+      border-radius: var(--r-outer);
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-stage);
+      padding: 32px;
+      overflow: hidden;
+    }
+
+    .pg-scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent, var(--vermilion) 25%, var(--vermilion) 75%, transparent);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .playground-card.is-scanning .pg-scan-line {
+      animation: pgScan 600ms var(--ease-apple) forwards;
+    }
+
+    @keyframes pgScan {
+      0% { transform: translateY(0); opacity: 0; }
+      20% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(260px); opacity: 0; }
+    }
+
+    .pg-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 12px;
+    }
+
+    .pg-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pg-chip {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      background-color: var(--bg-page);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-pill);
+      padding: 6px 14px;
+      transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out), background-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .pg-chip:hover {
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
+      background-color: #FFFFFF;
+    }
+
+    .pg-chip:active {
+      transform: scale(0.96);
+    }
+
+    .pg-textarea {
+      width: 100%;
+      min-height: 112px;
+      padding: 16px 18px;
+      border-radius: var(--r-stage);
+      border: 1px solid var(--hairline-strong);
+      background-color: #FAF9F6;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--ink-primary);
+      resize: vertical;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .pg-textarea:focus {
+      outline: none;
+      border-color: var(--vermilion);
+      background-color: #FFFFFF;
+    }
+
+    .pg-actions {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pg-note {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .pg-result {
+      display: none;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .pg-result.is-open {
+      display: block;
+    }
+
+    .pg-result-quote {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      line-height: 1.9;
+      color: var(--ink-primary);
+      margin-bottom: 14px;
+    }
+
+    .pg-mark {
+      background-color: var(--vermilion-tint);
+      border-bottom: 2px solid var(--vermilion);
+      padding: 1px 2px;
+      border-radius: 3px;
+    }
+
+    .pg-verdict {
+      font-size: 14.5px;
+      line-height: 1.68;
+      color: var(--ink-secondary);
+      margin-bottom: 16px;
+    }
+
+    .pg-result-foot {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    /* Minimal Apple Footer */
+    .site-footer {
+      border-top: 1px solid var(--hairline);
+      padding: 28px 0 36px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .footer-brand {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* ========================================================================
+       9. Apple-Style Translucent Transition Modal
+       ======================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(29, 29, 31, 0.34);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: var(--r-outer);
+      border: 1px solid var(--hairline);
+      box-shadow: 0 24px 60px rgba(29, 29, 31, 0.2);
+      padding: 32px;
+      text-align: center;
+      transform: scale(0.95) translateY(8px);
+      transition: transform 260ms var(--ease-apple);
+    }
+
+    .modal-backdrop.is-open .modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-title {
+      margin-top: 14px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .modal-desc {
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+    }
+
+    .modal-actions {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ========================================================================
+       10. Responsive & Reduced Motion
+       ======================================================================== */
+    @media (max-width: 900px) {
+      .hero-stage-grid,
+      .lens-copy-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .lens-layer {
+        padding: 32px 26px 36px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container,
+      .container-wide {
+        padding: 0 18px;
+      }
+      .nav-links {
+        display: none;
+      }
+      .hero {
+        padding: 36px 0 48px;
+      }
+      .section-block {
+        padding: 64px 0;
+      }
+      .bento-7,
+      .bento-5 {
+        grid-column: span 12;
+      }
+      .bento-tile {
+        padding: 24px;
+      }
+      .archive-diagram {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .arch-arc-svg {
+        display: none;
+      }
+      .playground-card {
+        padding: 22px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. APPLE-STYLE FROSTED STICKY NAVIGATION -->
+  <header class="site-nav">
+    <div class="container-wide nav-inner">
+      <a href="#" class="brand" aria-label="知乎清醒搭子首页">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="1.25" y="1.25" width="17.5" height="17.5" rx="4.5" stroke="#C43C29" stroke-width="1.5"/>
+          <path d="M5.5 14.5L14.5 5.5" stroke="#C43C29" stroke-width="1.75" stroke-linecap="round"/>
+          <circle cx="14.2" cy="14.2" r="1.4" fill="#C43C29"/>
+        </svg>
+        <span class="brand-wordmark">知乎清醒搭子</span>
+      </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#lens" class="nav-link">红笔透视</a>
+        <a href="#features" class="nav-link">核心能力</a>
+        <a href="#workbench" class="nav-link">三栏工作台</a>
+      </nav>
+
+      <button type="button" class="pill-btn pill-primary pill-sm" data-open-modal>进入审阅台</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. SECTION 1: HERO LAUNCH STAGE -->
+    <section class="hero">
+      <div class="container-wide">
+        <div class="hero-head">
+          <h1 class="hero-title">把话里的坑，一笔划出来。</h1>
+          <p class="hero-sub">结合知乎一线真实经验，替你拆穿招聘、租房与带货文案里的隐蔽陷阱，顺手递上反杀话术。</p>
+          <div class="hero-ctas">
+            <button type="button" class="pill-btn pill-primary" data-open-modal>进入审阅台</button>
+            <a href="#playground" class="pill-btn pill-secondary">体验红笔试扫</a>
+          </div>
+        </div>
+
+        <div class="hero-stage-wrap">
+          <div class="hero-stage" id="heroStage">
+            <div class="hero-scanner" aria-hidden="true"></div>
+            <div class="hero-stage-grid">
+              <div class="hero-paper" id="heroPaper"></div>
+              <div class="hero-verdict-card" id="heroVerdict"></div>
+            </div>
+          </div>
+
+          <div class="capsule-nav-wrap">
+            <div class="capsule-switcher" id="heroSwitcher" role="tablist" aria-label="选择演示场景">
+              <div class="capsule-indicator" id="heroIndicator" aria-hidden="true"></div>
+              <button type="button" class="capsule-btn is-active" role="tab" aria-selected="true" data-scenario="jd">画大饼 JD</button>
+              <button type="button" class="capsule-btn" role="tab" aria-selected="false" data-scenario="rental">租房猫腻</button>
+              <button type="button" class="capsule-btn" role="tab" aria-selected="false" data-scenario="tech">数码种草</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SECTION 2: INTERACTIVE "红笔 X 光透镜" -->
+    <section class="section-block" id="lens">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 class="section-title">换副镜片，再读一遍原话。</h2>
+          <p class="section-sub">拖动红笔透视滑块，看体面黑话如何在纸面上露出底色。</p>
+        </div>
+
+        <div class="lens-stage reveal" id="lensStage">
+          <!-- Bottom Layer: 体面原话 -->
+          <div class="lens-layer lens-layer-base">
+            <div class="lens-tag-row">
+              <span class="lens-tag">体面原话</span>
+            </div>
+            <div class="lens-copy-grid">
+              <div class="lens-doc-block">
+                <h3>招聘启事节选</h3>
+                <p class="lens-sentence">团队实行弹性工作制，扁平化管理，年底 16 薪综合年包，核心骨干共享成长红利。</p>
+              </div>
+              <div class="lens-doc-block">
+                <h3>租房直租节选</h3>
+                <p class="lens-sentence">精装近地铁独卫一居室，民水民电物业代收，押一付三无中介费，拎包入住。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Clipped Layer: 清醒透视 -->
+          <div class="lens-layer lens-layer-xray" aria-hidden="true">
+            <div class="lens-tag-row">
+              <span class="lens-tag">清醒透视</span>
+            </div>
+            <div class="lens-copy-grid">
+              <div class="lens-doc-block">
+                <h3>招聘启事红笔透视</h3>
+                <p class="lens-sentence">
+                  团队实行<span class="xray-word">弹性工作制</span><span class="xray-note">加班无调休</span>，<span class="xray-word">扁平化管理</span><span class="xray-note">无中层兜底</span>，年底<span class="xray-word">16 薪综合年包</span><span class="xray-note">绩效占四成</span>，核心骨干共享成长红利。
+                </p>
+              </div>
+              <div class="lens-doc-block">
+                <h3>租房直租红笔透视</h3>
+                <p class="lens-sentence">
+                  精装近地铁独卫一居室，<span class="xray-word">民水民电物业代收</span><span class="xray-note">商水商电二房东</span>，<span class="xray-word">押一付三无中介费</span><span class="xray-note">克扣押金高发</span>，拎包入住。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vertical Divider & Knob -->
+          <div class="lens-divider" id="lensDivider" aria-hidden="true">
+            <div class="lens-knob">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 6l-6 6 6 6"/><path d="M15 6l6 6-6 6"/>
+              </svg>
+            </div>
+          </div>
+
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value="52"
+            class="lens-range-input"
+            id="lensRange"
+            aria-label="拖动调节红笔透视比例"
+          />
+        </div>
+
+        <div class="lens-presets reveal">
+          <button type="button" class="lens-preset-btn" data-lens-jump="6">看原话</button>
+          <button type="button" class="lens-preset-btn is-active" data-lens-jump="52">半透视</button>
+          <button type="button" class="lens-preset-btn" data-lens-jump="96">全揭穿</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SECTION 3: APPLE-STYLE ASYMMETRIC BENTO GRID -->
+    <section class="section-block" id="features">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 class="section-title">克制如纸，锋利如笔。</h2>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Tile 1 (7 cols, Deep Charcoal) -->
+          <article class="bento-tile bento-7 bento-dark reveal">
+            <div>
+              <h3 class="bento-title">只划重点，绝不花屏</h3>
+              <p class="bento-copy">告别满屏红黄蓝报错线。平时只留极淡沙色暗标，选中哪句，朱红审阅笔才落到哪句。</p>
+            </div>
+            <div class="bento-vis-dark" aria-hidden="true">
+              <svg width="100%" height="156" viewBox="0 0 420 156" fill="none">
+                <!-- Subtle drafting rings -->
+                <g class="draft-ring-spin" opacity="0.28">
+                  <circle cx="360" cy="52" r="34" stroke="#F5F3EE" stroke-width="1" stroke-dasharray="3 5"/>
+                  <circle cx="360" cy="52" r="20" stroke="#C43C29" stroke-width="1"/>
+                </g>
+                <!-- Dimmed manuscript lines -->
+                <rect x="24" y="28" width="180" height="8" rx="4" fill="rgba(245,243,238,0.14)"/>
+                <rect x="24" y="48" width="270" height="8" rx="4" fill="rgba(245,243,238,0.14)"/>
+                <!-- Focal clause line -->
+                <rect x="24" y="76" width="224" height="12" rx="5" fill="rgba(196,60,41,0.22)"/>
+                <path class="pen-stroke-anim" d="M24 94 Q136 90 248 94" stroke="#C43C29" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Animated calligraphy nib -->
+                <g class="pen-nib-anim">
+                  <path d="M26 92 L38 66 L48 72 L30 94 Z" fill="#F5F3EE"/>
+                  <circle cx="28" cy="92" r="3" fill="#C43C29"/>
+                </g>
+                <!-- Lower dimmed lines -->
+                <rect x="24" y="114" width="244" height="8" rx="4" fill="rgba(245,243,238,0.12)"/>
+                <rect x="24" y="132" width="146" height="8" rx="4" fill="rgba(245,243,238,0.1)"/>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Tile 2 (5 cols, Crisp Porcelain) -->
+          <article class="bento-tile bento-5 bento-light reveal reveal-delay-1">
+            <div>
+              <h3 class="bento-title">知乎一手经验兜底</h3>
+              <p class="bento-copy">不靠大模型凭空说教，每条拆解原地挂靠一线踩坑原话，点开即验。</p>
+            </div>
+            <div class="bento-vis-evidence">
+              <svg width="100%" height="26" viewBox="0 0 280 26" fill="none" aria-hidden="true">
+                <circle cx="14" cy="13" r="5" fill="#C43C29"/>
+                <path d="M22 13 C70 13, 84 22, 136 22" stroke="#C43C29" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.6"/>
+                <text x="32" y="16" fill="#6E6E73" font-size="11" font-family="-apple-system, sans-serif">已关联 3 条知乎一线踩坑实录</text>
+              </svg>
+              <div class="evidence-stack">
+                <div class="ev-card ev-card-1">
+                  <div class="ev-meta">知乎 · 周明轩（劳动法律师）</div>
+                  <div class="ev-quote">试用期包含在合同期内，延缴社保明确违法。</div>
+                </div>
+                <div class="ev-card ev-card-2">
+                  <div class="ev-meta">知乎 · 林致远（前互联网 HRBP）</div>
+                  <div class="ev-quote">跨度超一倍的薪资区间，谈薪只盯合同底薪。</div>
+                </div>
+                <div class="ev-card ev-card-3">
+                  <div class="ev-meta">知乎 · 阿泽（租房维权实操者）</div>
+                  <div class="ev-quote">不看上月原表账单的代收水电，夏天天价。</div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tile 3 (5 cols, Warm Stone) -->
+          <article class="bento-tile bento-5 bento-stone reveal">
+            <div>
+              <h3 class="bento-title">复制就能直接发</h3>
+              <p class="bento-copy">把给你的建议和发给对方的话彻底分开，点一下带走最体面的追问。</p>
+            </div>
+            <div class="bento-vis-script">
+              <p class="bento-bubble-text">“请问 16 薪里固定底薪和绩效各占多少，是否写进 Offer？”</p>
+              <div class="bento-bubble-foot">
+                <span class="bento-bubble-to">直接发给招聘方 HR</span>
+                <button
+                  type="button"
+                  class="copy-pill"
+                  data-copy-text="请问 16 薪里固定底薪和绩效各占多少，是否写进 Offer？"
+                >
+                  <span class="copy-stack">
+                    <svg class="ic-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <svg class="ic-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                  </span>
+                  <span class="copy-label">试着复制这句</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tile 4 (7 cols, Porcelain with subtle dot-grid) -->
+          <article class="bento-tile bento-7 bento-dotgrid reveal reveal-delay-1" id="archiveTile">
+            <div>
+              <h3 class="bento-title">追问的结果，顺手归档</h3>
+              <p class="bento-copy">右侧聊出更狠的补刀角度，一键收进左侧清单，关掉对话框也不会沉底。</p>
+            </div>
+            <div class="bento-vis-archive" id="archiveVis">
+              <div class="archive-diagram">
+                <div class="arch-mini-box">
+                  <div class="arch-mini-head">
+                    <span>左侧裁决清单</span>
+                    <span class="arch-count-pill tabular" id="archiveCount">4</span>
+                  </div>
+                  <div class="arch-row-stub" style="width: 84%;"></div>
+                  <div class="arch-row-stub" style="width: 72%;"></div>
+                  <div class="arch-docked-row" id="archiveDockedRow">
+                    <span class="tabular">补 01</span>
+                    <span>试用期社保反击话术</span>
+                  </div>
+                </div>
+
+                <div class="arch-mini-box">
+                  <div class="arch-mini-head">
+                    <span>右侧问搭子</span>
+                    <span style="color: var(--vermilion);">已生成补刀</span>
+                  </div>
+                  <div class="arch-chat-token">入职当月必须依法缴纳社保，若无法正常缴则不继续推进。</div>
+                </div>
+
+                <svg class="arch-arc-svg" viewBox="0 0 420 130" fill="none" aria-hidden="true">
+                  <path d="M310 66 Q210 14 134 86" stroke="#C43C29" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.38"/>
+                  <circle class="arch-fly-dot" cx="310" cy="66" r="6" fill="#C43C29"/>
+                </svg>
+              </div>
+
+              <div class="archive-foot">
+                <span class="archive-hint">归档后自动并入顶部打包复制清单</span>
+                <button type="button" class="pill-btn pill-secondary pill-sm" id="demoArchiveBtn">演示一键归档</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SECTION 4: INTERACTIVE ARCHITECTURE STAGE -->
+    <section class="section-block" id="workbench">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 class="section-title">正文居中，裁决在左，追问按需滑出。</h2>
+          <p class="section-sub">平时只留专注双栏，需要追问时再展开第三栏，绝不把屏幕塞成拥挤后台。</p>
+        </div>
+
+        <div class="capsule-nav-wrap reveal">
+          <div class="capsule-switcher" id="archSwitcher" role="tablist" aria-label="切换工作台形态">
+            <div class="capsule-indicator" id="archIndicator" aria-hidden="true"></div>
+            <button type="button" class="capsule-btn" role="tab" aria-selected="false" data-arch-mode="focus">专注读稿</button>
+            <button type="button" class="capsule-btn is-active" role="tab" aria-selected="true" data-arch-mode="dual">双栏排雷</button>
+            <button type="button" class="capsule-btn" role="tab" aria-selected="false" data-arch-mode="triple">三栏追问</button>
+          </div>
+        </div>
+
+        <div class="arch-stage-frame reveal">
+          <div class="arch-bezel">
+            <div class="arch-topbar">
+              <div class="arch-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="arch-mode-label" id="archTopLabel">双栏排雷模式</span>
+              <span style="width: 36px;"></span>
+            </div>
+
+            <div class="arch-panes" id="archPanes" data-mode="dual">
+              <div class="mini-pane mini-left">
+                <div class="sk-line-dark" style="width: 48%;"></div>
+                <div class="sk-card">
+                  <div class="sk-line-red" style="width: 72%;"></div>
+                  <div class="sk-line" style="width: 92%;"></div>
+                  <div class="sk-line" style="width: 64%;"></div>
+                </div>
+                <div class="sk-card">
+                  <div class="sk-line" style="width: 78%;"></div>
+                </div>
+                <div class="sk-card">
+                  <div class="sk-line" style="width: 68%;"></div>
+                </div>
+              </div>
+
+              <div class="mini-pane mini-center">
+                <div class="mini-paper">
+                  <div class="sk-line-dark" style="width: 56%;"></div>
+                  <div class="sk-line" style="width: 94%; margin-top: 6px;"></div>
+                  <div class="sk-line" style="width: 88%;"></div>
+                  <div class="sk-line-red" style="width: 76%;"></div>
+                  <div class="sk-line" style="width: 90%;"></div>
+                  <div class="sk-line" style="width: 70%;"></div>
+                  <div class="sk-line" style="width: 82%;"></div>
+                </div>
+              </div>
+
+              <div class="mini-pane mini-right">
+                <div class="sk-line-dark" style="width: 42%;"></div>
+                <div class="sk-card" style="background-color: var(--bg-stone);">
+                  <div class="sk-line" style="width: 80%;"></div>
+                </div>
+                <div class="sk-card">
+                  <div class="sk-line" style="width: 92%;"></div>
+                  <div class="sk-line" style="width: 76%;"></div>
+                  <div class="sk-line-red" style="width: 46%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="arch-caption" id="archCaption">左栏呈现大字裁决与单焦点手风琴，中间稳居纸面审阅原稿，双向高亮定位。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SECTION 5: INSTANT LIVE PLAYGROUND & CLOSING CTA -->
+    <section class="section-block" id="playground">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 class="section-title">下一份 JD 或合同，先过一遍红笔。</h2>
+          <p class="section-sub">贴一段让你心里犯嘀咕的话，当场看看红笔会划在哪里。</p>
+        </div>
+
+        <div class="playground-card reveal" id="playgroundCard">
+          <div class="pg-scan-line" aria-hidden="true"></div>
+
+          <label for="pgTextarea" class="pg-label">粘贴一段待审阅文案，或点选下方高频句段试扫</label>
+
+          <div class="pg-chips" id="pgChips">
+            <button type="button" class="pg-chip" data-pg-sample="试用期按 80% 算薪，表现优秀转正">试用期按 80% 算薪，表现优秀转正</button>
+            <button type="button" class="pg-chip" data-pg-sample="隔断次卧民水民电，退租扣 500 清洁费">隔断次卧民水民电，退租扣 500 清洁费</button>
+            <button type="button" class="pg-chip" data-pg-sample="原价 1999 限时破价 199，拆封不退">原价 1999 限时破价 199，拆封不退</button>
+          </div>
+
+          <textarea
+            id="pgTextarea"
+            class="pg-textarea"
+            rows="4"
+            placeholder="例如：实行弹性工作制不打卡，综合薪资 15-28K，转正后再缴公积金..."
+          ></textarea>
+
+          <div class="pg-actions">
+            <span class="pg-note">本地即时红笔识别，无需等待</span>
+            <button type="button" class="pill-btn pill-vermilion" id="pgScanBtn">红笔试扫</button>
+          </div>
+
+          <div class="pg-result" id="pgResult" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MINIMAL APPLE FOOTER -->
+  <footer class="site-footer">
+    <div class="container-wide footer-inner">
+      <span class="footer-brand">知乎清醒搭子 · FactBuddy</span>
+      <span>以纸面审阅的克制，拆穿信息差</span>
+    </div>
+  </footer>
+
+  <!-- APPLE-STYLE TRANSLUCENT TRANSITION MODAL -->
+  <div class="modal-backdrop" id="launchModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-card">
+      <svg width="32" height="32" viewBox="0 0 20 20" fill="none" style="margin: 0 auto;" aria-hidden="true">
+        <rect x="1.25" y="1.25" width="17.5" height="17.5" rx="4.5" stroke="#C43C29" stroke-width="1.5"/>
+        <path d="M5.5 14.5L14.5 5.5" stroke="#C43C29" stroke-width="1.75" stroke-linecap="round"/>
+        <circle cx="14.2" cy="14.2" r="1.4" fill="#C43C29"/>
+      </svg>
+      <h3 class="modal-title" id="modalTitle">即将进入 FactBuddy 完整审阅工作台</h3>
+      <p class="modal-desc">工作台支持粘贴全文、上传截图识图排雷、知乎一线经验原地展开与右侧追问一键归档。</p>
+      <div class="modal-actions">
+        <a href="./FactBuddy.html" class="pill-btn pill-primary" id="modalGoLink">打开 FactBuddy.html 工作台</a>
+        <button type="button" class="pill-btn pill-secondary" id="modalCloseBtn">留在落地页继续浏览</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+
+      const COPY_STACK_HTML =
+        '<span class="copy-stack">' +
+          '<svg class="ic-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+          '<svg class="ic-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' +
+        '</span>';
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function copyToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function triggerCopyFeedback(btn) {
+        btn.classList.add('is-copied');
+        const label = btn.querySelector('.copy-label');
+        const orig = label ? label.textContent : '复制话术';
+        if (label) label.textContent = '已复制';
+        setTimeout(function () {
+          btn.classList.remove('is-copied');
+          if (label) label.textContent = orig;
+        }, 1500);
+      }
+
+      /* ======================================================================
+         1. Hero Interactive Specimen Data & Logic
+         ====================================================================== */
+      const HERO_SCENARIOS = {
+        jd: {
+          docTitle: 'AI 产品经理（核心孵化业务）',
+          parts: [
+            { type: 'text', text: '团队氛围极好，' },
+            { type: 'trap', id: '01', text: '实行弹性工作制不打卡' },
+            { type: 'text', text: '，以结果导向评估产出。薪酬方面提供' },
+            { type: 'trap', id: '02', text: '综合薪资 18-30K，年底 16 薪起' },
+            { type: 'text', text: '，并且' },
+            { type: 'trap', id: '03', text: '试用期 6 个月，转正后再缴公积金' },
+            { type: 'text', text: '。' }
+          ],
+          items: {
+            '01': {
+              title: '弹性不打卡暗藏无偿加班',
+              analysis: '早期团队的不打卡通常不是让你早下班，而是省去加班考勤举证，离职维权时连加班记录都拿不出来。',
+              zhihuAuthor: '陈默（十年互联网产品经理）',
+              zhihuQuote: '很多创业团队的弹性不打卡，其实是早上十点站会、晚上十点半还在群里改需求。',
+              script: '看到咱们实行弹性工作制不打卡，方便了解一下团队目前的常态上下班时间大概是几点吗？平时赶版本加班怎么安排调休？'
+            },
+            '02': {
+              title: '综合薪资与 16 薪画饼',
+              analysis: '区间跨度超一倍往往贴着下限给底薪，未写明保底月数的 16 薪随时可以按业绩未达标发 0。',
+              zhihuAuthor: '林致远（前互联网 HRBP）',
+              zhihuQuote: '凡是区间跨度大还拿 16 薪起当卖点的岗位，谈薪时只盯死合同固定月薪。',
+              script: '请问这个岗位的税前固定基本月薪是多少？年底 16 薪里有没有明确写进劳动合同的保底月数？'
+            },
+            '03': {
+              title: '试用期延缴公积金违规',
+              analysis: '按《住房公积金管理条例》，用人单位须自录用起 30 日内办理缴存，不存在转正后再缴的合法惯例。',
+              zhihuAuthor: '周明轩（劳动法律师）',
+              zhihuQuote: '试用期包含在劳动合同期限内，不缴公积金或社保属于明确违法行为。',
+              script: '看到 JD 里写转正后再缴公积金，想确认一下入职当月社保和公积金是依法按实际工资正常缴纳的吗？'
+            }
+          }
+        },
+        rental: {
+          docTitle: '地铁口精装一居室（房东直租）',
+          parts: [
+            { type: 'text', text: '南北通透全明户型，' },
+            { type: 'trap', id: '01', text: '民水民电但物业代收按商业阶梯结算' },
+            { type: 'text', text: '，付款方式押一付三，' },
+            { type: 'trap', id: '02', text: '退租固定扣除 600 元深度保洁及折旧费' },
+            { type: 'text', text: '，且' },
+            { type: 'trap', id: '03', text: '家电自然老化维修由租客自费承担' },
+            { type: 'text', text: '。' }
+          ],
+          items: {
+            '01': {
+              title: '代收水电暗藏加价',
+              analysis: '真民水民电可直接绑定电网和水务官方小程序自缴，一旦经手代收按商业阶梯，电费常被抬到 1.4 元一度。',
+              zhihuAuthor: '阿泽（租房维权实操者）',
+              zhihuQuote: '不看上月实缴原表账单、不把单价写死进合同的代收水电千万别签。',
+              script: '请问水电费可以直接在供电局和水务官方账号自缴吗？如果代收，麻烦发一下上月真实账单并把单价写进合同。'
+            },
+            '02': {
+              title: '退租变相克扣押金',
+              analysis: '正常居住产生的自然折旧已包含在房租内，法律不允许额外扣费，提前写死 600 元等于退租必切押金。',
+              zhihuAuthor: '沈念（民商事诉讼律师）',
+              zhihuQuote: '民法典规定自然损耗租客免责，但一旦签了固定扣费条款，事后维权会非常被动。',
+              script: '正常居住的自然折旧本身包含在租金里，退租时我也会打扫干净恢复原状，固定扣除 600 元这一条签约前能删掉吗？'
+            },
+            '03': {
+              title: '老旧家电维修转嫁租客',
+              analysis: '出租屋里很多老空调和洗衣机本就临近报废，把自然老化维修甩给租客，等于让你替房东翻新家电。',
+              zhihuAuthor: '陆遥（一线城市租房避坑整理者）',
+              zhihuQuote: '看房时一定把所有家电通电试一遍并录视频，合同里划清自然损耗房东修的界限。',
+              script: '按民法典规定，非人为损坏的家电自然老化应由出租方维修，合同里这一条签约前能改为自然老化房东修吗？'
+            }
+          }
+        },
+        tech: {
+          docTitle: '爆款开放式蓝牙耳机详情页',
+          parts: [
+            { type: 'text', text: '今年闭眼冲的运动耳机天花板，' },
+            { type: 'trap', id: '01', text: '百元平替 2000 元旗舰，自研零延迟芯片' },
+            { type: 'text', text: '。官方渠道联保，' },
+            { type: 'trap', id: '02', text: '贴身数码拆封激活不支持七天无理由' },
+            { type: 'text', text: '，全网最低' },
+            { type: 'trap', id: '03', text: '仅剩最后 12 台手慢无' },
+            { type: 'text', text: '。' }
+          ],
+          items: {
+            '01': {
+              title: '公模贴牌夸大自研芯片',
+              analysis: '蓝牙协议决定了不存在真正的零延迟，百元白牌更无力流片自研芯片，多为几十元公版方案换壳贴牌。',
+              zhihuAuthor: '方舟（消费电子声学工程师）',
+              zhihuQuote: '真正自研蓝牙芯片流片动辄几千万，网红白牌最爱把公模改个英文代号叫自研。',
+              script: '你好，想确认一下这款耳机使用的蓝牙主控芯片具体型号是什么？支持哪些音频编码协议？实测延迟大概多少毫秒？'
+            },
+            '02': {
+              title: '拆封不退涉嫌违反消法',
+              analysis: '蓝牙耳机不属于法定例外商品，拆封验机试听只要无污损不影响二次销售，商家无权单方面拒绝七天无理由退货。',
+              zhihuAuthor: '许知行（消费维权实操答主）',
+              zhihuQuote: '最高法明确因查验商品必要而拆封不影响完好，白牌最怕你听出底噪后退货。',
+              script: '按消法规定，耳机拆封试听只要无损坏污渍仍适用七天无理由退货。请问如果我收货后发现佩戴不适或底噪大，支持正常退货吗？'
+            },
+            '03': {
+              title: '倒计时清仓饥饿营销',
+              analysis: '经典逼单套路，目的是剥夺你查历史价格曲线、翻真实差评的冷静时间，后台库存往往自动循环补货。',
+              zhihuAuthor: '宋佳宁（电商运营观察者）',
+              zhihuQuote: '卖完 12 台自动再补 12 台，凡是拼命催你锁单的爆品，冷静 24 小时能省一半钱。',
+              script: '请问这款耳机支持多长时间的官方价保？如果下单后 15 到 30 天内降价，是否支持直接在订单里申请退差价？'
+            }
+          }
+        }
+      };
+
+      const heroState = { scenario: 'jd', activeId: '01' };
+
+      function moveCapsuleIndicator(switcherEl, indicatorEl, activeBtn) {
+        if (!switcherEl || !indicatorEl || !activeBtn) return;
+        const left = activeBtn.offsetLeft;
+        const width = activeBtn.offsetWidth;
+        indicatorEl.style.width = width + 'px';
+        indicatorEl.style.transform = 'translateX(' + (left - 4) + 'px)';
+      }
+
+      function renderHero(pulseId) {
+        const data = HERO_SCENARIOS[heroState.scenario];
+        const paperEl = $('heroPaper');
+        const verdictEl = $('heroVerdict');
+        if (!data || !paperEl || !verdictEl) return;
+
+        const bodyHtml = data.parts.map(function (p) {
+          if (p.type === 'text') return escapeHtml(p.text);
+          const isActive = heroState.activeId === p.id;
+          const isPulsing = pulseId === p.id;
+          return '<span class="ink-phrase' + (isActive ? ' is-active' : '') + (isPulsing ? ' is-pulsing' : '') + '" data-hero-phrase="' + p.id + '" role="button" tabindex="0">' +
+            '<span class="ink-badge tabular">' + p.id + '</span>' +
+            escapeHtml(p.text) +
+            '<svg class="ink-svg-underline" viewBox="0 0 240 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5 Q120 1 238 5"/></svg>' +
+          '</span>';
+        }).join('');
+
+        paperEl.innerHTML =
+          '<div>' +
+            '<div class="hero-paper-top">' +
+              '<span class="hero-paper-title">' + escapeHtml(data.docTitle) + '</span>' +
+              '<span class="hero-paper-count tabular">3 处红笔标注</span>' +
+            '</div>' +
+            '<p class="hero-manuscript">' + bodyHtml + '</p>' +
+          '</div>' +
+          '<div class="hero-paper-hint">点击文中任意标注句段，右侧实时切换真相拆解与反杀话术</div>';
+
+        const item = data.items[heroState.activeId] || data.items['01'];
+        verdictEl.innerHTML =
+          '<div>' +
+            '<div class="hv-head">' +
+              '<span class="hv-num tabular">' + heroState.activeId + '</span>' +
+              '<span class="hv-title">' + escapeHtml(item.title) + '</span>' +
+            '</div>' +
+            '<p class="hv-analysis">' + escapeHtml(item.analysis) + '</p>' +
+            '<div class="hv-zhihu"><strong>知乎 · ' + escapeHtml(item.zhihuAuthor) + '：</strong>“' + escapeHtml(item.zhihuQuote) + '”</div>' +
+          '</div>' +
+          '<div class="hv-script-box">' +
+            '<div class="hv-script-top">' +
+              '<span class="hv-script-label">纯净反杀话术</span>' +
+              '<button type="button" class="copy-pill" data-copy-text="' + escapeHtml(item.script) + '">' + COPY_STACK_HTML + '<span class="copy-label">复制话术</span></button>' +
+            '</div>' +
+            '<p class="hv-script-text">' + escapeHtml(item.script) + '</p>' +
+          '</div>';
+      }
+
+      /* ======================================================================
+         2. Section 2: Interactive Red-Pen X-Ray Lens
+         ====================================================================== */
+      function setLensPos(val, animate) {
+        const stage = $('lensStage');
+        const range = $('lensRange');
+        if (!stage) return;
+        const clamped = Math.max(0, Math.min(100, Number(val)));
+        stage.classList.toggle('is-animating', Boolean(animate));
+        stage.style.setProperty('--pos', clamped + '%');
+        if (range) range.value = String(clamped);
+
+        document.querySelectorAll('[data-lens-jump]').forEach(function (btn) {
+          const target = Number(btn.getAttribute('data-lens-jump'));
+          btn.classList.toggle('is-active', Math.abs(target - clamped) <= 10);
+        });
+      }
+
+      /* ======================================================================
+         3. Section 3 Tile 4: Kinetic Archive Demo
+         ====================================================================== */
+      let archiveAnimating = false;
+      function playArchiveDemo() {
+        if (archiveAnimating) return;
+        const vis = $('archiveVis');
+        const docked = $('archiveDockedRow');
+        const count = $('archiveCount');
+        if (!vis || !docked || !count) return;
+
+        archiveAnimating = true;
+        docked.classList.remove('is-docked');
+        count.textContent = '4';
+        count.classList.remove('is-bumped');
+        vis.classList.remove('is-flying');
+        void vis.offsetWidth;
+        vis.classList.add('is-flying');
+
+        setTimeout(function () {
+          docked.classList.add('is-docked');
+          count.textContent = '5';
+          count.classList.add('is-bumped');
+        }, 560);
+
+        setTimeout(function () {
+          vis.classList.remove('is-flying');
+          archiveAnimating = false;
+        }, 760);
+      }
+
+      /* ======================================================================
+         4. Section 4: Interactive Architecture Stage
+         ====================================================================== */
+      const ARCH_MODES = {
+        focus: {
+          label: '专注读稿模式',
+          caption: '一键收起左栏，暖石桌面托起居中审阅稿，零干扰通读全文。'
+        },
+        dual: {
+          label: '双栏排雷模式',
+          caption: '左栏呈现大字裁决与单焦点手风琴，中间稳居纸面审阅原稿，双向高亮定位。'
+        },
+        triple: {
+          label: '三栏追问模式',
+          caption: '按需滑出右侧问搭子对话框，结合当前稿件深挖细节，实用结论一键归档左栏。'
+        }
+      };
+
+      /* ======================================================================
+         5. Section 5: Instant Client-Side Playground Scanner
+         ====================================================================== */
+      function scanPlaygroundText(raw) {
+        const text = (raw || '').trim();
+        if (!text) return null;
+
+        const rules = [
+          {
+            re: /(试用期[^，。；;\n]*?(?:80%|八折|不交社保|转正后[^，。；;\n]*))/,
+            verdict: '劳动法规定试用期工资不得低于转正工资 80% 且必须依法缴纳社保与公积金，表现优秀才转正属于典型模糊考核话术。',
+            script: '你好，想确认一下试用期薪资是否写进劳动合同、入职当月社保和公积金是否正常缴纳，以及转正的量化考核标准是什么？'
+          },
+          {
+            re: /((?:隔断|民水民电|退租扣[^，。；;\n]*清洁费|折旧费|服务费)[^，。；;\n]*)/,
+            verdict: '隔断房存在消防与被拆风险，且正常居住产生的自然损耗本就包含在房租内，退租固定扣除清洁费属于不合理条款。',
+            script: '请问这套房子是原装户型还是后期隔断？另外正常居住退租时我会打扫干净恢复原状，固定扣除清洁费这一条签约前能删掉吗？'
+          },
+          {
+            re: /((?:原价[^，。；;\n]*破价|拆封不退|不支持七天无理由|手慢无)[^，。；;\n]*)/,
+            verdict: '虚构高额原价制造破价错觉，且常规商品拆封验货不影响二次销售仍适用七天无理由退货，拆封不退涉嫌违反消法。',
+            script: '按消法规定，因查验商品必要而拆封不影响二次销售仍适用七天无理由退货。请问收货后如果不合适，是否支持正常退货？'
+          },
+          {
+            re: /((?:弹性工作|不打卡|底薪|押金|扁平|期权|16\s*薪)[^，。；;\n]*)/,
+            verdict: '识别到高频模糊承诺话术：缺少书面数字与权责兜底，推进前建议直接用文字锁定底线。',
+            script: '关于这一点，方便发一下更具体的书面细则或量化标准吗？咱们提前对齐清楚后面也更省心。'
+          }
+        ];
+
+        for (let i = 0; i < rules.length; i++) {
+          const m = text.match(rules[i].re);
+          if (m && m[1]) {
+            return { match: m[1], verdict: rules[i].verdict, script: rules[i].script };
+          }
+        }
+
+        const fallback = text.length > 26 ? text.slice(0, 26) : text;
+        return {
+          match: fallback,
+          verdict: '这段文案包含待核实的关键约定，建议在签约或付款前先通过文字确认具体标准与违约兜底。',
+          script: '针对这段说明，方便把具体标准和权责边界用文字确认一下吗？确认清楚后我们再继续推进。'
+        };
+      }
+
+      /* ======================================================================
+         6. Initialization & Event Bindings
+         ====================================================================== */
+      function init() {
+        // 1. Hero initial render & indicator positioning
+        renderHero(null);
+        const heroSwitcher = $('heroSwitcher');
+        const heroIndicator = $('heroIndicator');
+        const activeHeroBtn = heroSwitcher ? heroSwitcher.querySelector('.is-active') : null;
+        if (activeHeroBtn) moveCapsuleIndicator(heroSwitcher, heroIndicator, activeHeroBtn);
+
+        if (heroSwitcher) {
+          heroSwitcher.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-scenario]');
+            if (!btn) return;
+            const sc = btn.getAttribute('data-scenario');
+            if (!HERO_SCENARIOS[sc] || heroState.scenario === sc) return;
+            heroState.scenario = sc;
+            heroState.activeId = '01';
+            heroSwitcher.querySelectorAll('.capsule-btn').forEach(function (b) {
+              const active = b === btn;
+              b.classList.toggle('is-active', active);
+              b.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            moveCapsuleIndicator(heroSwitcher, heroIndicator, btn);
+
+            const stage = $('heroStage');
+            if (stage) {
+              stage.classList.remove('is-scanning');
+              void stage.offsetWidth;
+              stage.classList.add('is-scanning');
+            }
+            renderHero('01');
+          });
+        }
+
+        const heroPaper = $('heroPaper');
+        if (heroPaper) {
+          heroPaper.addEventListener('click', function (e) {
+            const phrase = e.target.closest('[data-hero-phrase]');
+            if (!phrase) return;
+            const id = phrase.getAttribute('data-hero-phrase');
+            if (heroState.activeId === id) return;
+            heroState.activeId = id;
+            renderHero(id);
+          });
+        }
+
+        // 2. X-Ray Lens Range & Presets
+        const lensRange = $('lensRange');
+        const lensStage = $('lensStage');
+        if (lensRange && lensStage) {
+          lensRange.addEventListener('input', function () {
+            setLensPos(lensRange.value, false);
+          });
+          lensRange.addEventListener('pointerdown', function () {
+            lensStage.classList.add('is-dragging');
+          });
+          window.addEventListener('pointerup', function () {
+            lensStage.classList.remove('is-dragging');
+          });
+        }
+
+        document.querySelectorAll('[data-lens-jump]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            setLensPos(btn.getAttribute('data-lens-jump'), true);
+          });
+        });
+
+        // 3. Bento Tile 4 Archive Demo button
+        const demoArchiveBtn = $('demoArchiveBtn');
+        if (demoArchiveBtn) {
+          demoArchiveBtn.addEventListener('click', playArchiveDemo);
+        }
+
+        // 4. Section 4 Architecture Switcher
+        const archSwitcher = $('archSwitcher');
+        const archIndicator = $('archIndicator');
+        const archPanes = $('archPanes');
+        const archCaption = $('archCaption');
+        const archTopLabel = $('archTopLabel');
+        const activeArchBtn = archSwitcher ? archSwitcher.querySelector('.is-active') : null;
+        if (activeArchBtn) moveCapsuleIndicator(archSwitcher, archIndicator, activeArchBtn);
+
+        if (archSwitcher && archPanes) {
+          archSwitcher.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-arch-mode]');
+            if (!btn) return;
+            const mode = btn.getAttribute('data-arch-mode');
+            if (!ARCH_MODES[mode]) return;
+            archSwitcher.querySelectorAll('.capsule-btn').forEach(function (b) {
+              const active = b === btn;
+              b.classList.toggle('is-active', active);
+              b.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            moveCapsuleIndicator(archSwitcher, archIndicator, btn);
+            archPanes.setAttribute('data-mode', mode);
+            if (archCaption) archCaption.textContent = ARCH_MODES[mode].caption;
+            if (archTopLabel) archTopLabel.textContent = ARCH_MODES[mode].label;
+          });
+        }
+
+        // 5. Section 5 Live Playground
+        const pgChips = $('pgChips');
+        const pgTextarea = $('pgTextarea');
+        const pgScanBtn = $('pgScanBtn');
+        const pgCard = $('playgroundCard');
+        const pgResult = $('pgResult');
+
+        function runPlaygroundScan() {
+          if (!pgTextarea || !pgCard || !pgResult) return;
+          const raw = pgTextarea.value.trim();
+          if (!raw) {
+            pgTextarea.focus();
+            return;
+          }
+          pgCard.classList.remove('is-scanning');
+          void pgCard.offsetWidth;
+          pgCard.classList.add('is-scanning');
+
+          setTimeout(function () {
+            const res = scanPlaygroundText(raw);
+            if (!res) return;
+            const idx = raw.indexOf(res.match);
+            let quoteHtml = escapeHtml(raw);
+            if (idx !== -1) {
+              quoteHtml =
+                escapeHtml(raw.slice(0, idx)) +
+                '<span class="pg-mark">' + escapeHtml(res.match) + '</span>' +
+                escapeHtml(raw.slice(idx + res.match.length));
+            }
+            pgResult.innerHTML =
+              '<p class="pg-result-quote">' + quoteHtml + '</p>' +
+              '<p class="pg-verdict">' + escapeHtml(res.verdict) + '</p>' +
+              '<div class="hv-script-box">' +
+                '<div class="hv-script-top">' +
+                  '<span class="hv-script-label">纯净反杀话术</span>' +
+                  '<button type="button" class="copy-pill" data-copy-text="' + escapeHtml(res.script) + '">' + COPY_STACK_HTML + '<span class="copy-label">复制话术</span></button>' +
+                '</div>' +
+                '<p class="hv-script-text">' + escapeHtml(res.script) + '</p>' +
+              '</div>' +
+              '<div class="pg-result-foot">' +
+                '<button type="button" class="pill-btn pill-primary" data-open-modal>进入审阅台</button>' +
+              '</div>';
+            pgResult.classList.add('is-open');
+          }, 560);
+        }
+
+        if (pgChips && pgTextarea) {
+          pgChips.addEventListener('click', function (e) {
+            const chip = e.target.closest('[data-pg-sample]');
+            if (!chip) return;
+            pgTextarea.value = chip.getAttribute('data-pg-sample') || '';
+            runPlaygroundScan();
+          });
+        }
+
+        if (pgScanBtn) {
+          pgScanBtn.addEventListener('click', runPlaygroundScan);
+        }
+
+        // 6. Global Delegated Copy & Launch Modal
+        const modal = $('launchModal');
+        const modalCloseBtn = $('modalCloseBtn');
+
+        function setModalOpen(open) {
+          if (!modal) return;
+          modal.classList.toggle('is-open', open);
+          modal.setAttribute('aria-hidden', open ? 'false' : 'true');
+        }
+
+        document.addEventListener('click', function (e) {
+          const copyBtn = e.target.closest('[data-copy-text]');
+          if (copyBtn) {
+            copyToClipboard(copyBtn.getAttribute('data-copy-text') || '');
+            triggerCopyFeedback(copyBtn);
+            return;
+          }
+
+          if (e.target.closest('[data-open-modal]')) {
+            setModalOpen(true);
+            return;
+          }
+        });
+
+        if (modalCloseBtn) modalCloseBtn.addEventListener('click', function () { setModalOpen(false); });
+        if (modal) {
+          modal.addEventListener('click', function (e) {
+            if (e.target === modal) setModalOpen(false);
+          });
+        }
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') setModalOpen(false);
+        });
+
+        // 7. Keep sliding capsule indicators aligned on resize
+        window.addEventListener('resize', function () {
+          if (heroSwitcher) {
+            const b = heroSwitcher.querySelector('.is-active');
+            if (b) moveCapsuleIndicator(heroSwitcher, heroIndicator, b);
+          }
+          if (archSwitcher) {
+            const b = archSwitcher.querySelector('.is-active');
+            if (b) moveCapsuleIndicator(archSwitcher, archIndicator, b);
+          }
+        });
+
+        // 8. IntersectionObserver Staggered Reveals + Auto-Play Archive Once
+        const reveals = document.querySelectorAll('.reveal');
+        let archiveAutoPlayed = false;
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                if (entry.target.id === 'archiveTile' && !archiveAutoPlayed) {
+                  archiveAutoPlayed = true;
+                  setTimeout(playArchiveDemo, 360);
+                }
+                io.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.14 });
+          reveals.forEach(function (el) { io.observe(el); });
+        } else {
+          reveals.forEach(function (el) { el.classList.add('is-visible'); });
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+          try { init(); } catch (err) { console.error(err); }
+        });
+      } else {
+        try { init(); } catch (err) { console.error(err); }
+      }
+    })();
+  </script>
+</body>
+</html>
