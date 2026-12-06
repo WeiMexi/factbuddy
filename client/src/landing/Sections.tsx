@@ -35,7 +35,7 @@ export function Lens() {
         <h2 className="section-title">换副镜片，再读一遍原话。</h2>
         <p className="section-sub">拖动红笔透视滑块，看体面黑话如何在纸面上露出底色。</p>
       </div>
-      <div className={"lens-stage reveal" + (animated ? " is-animating" : "") + (dragging ? " is-dragging" : "")} id="lensStage" style={{ "--pos": position + "%" } as CSSProperties}>
+      <div className="reveal"><div className={"lens-stage" + (animated ? " is-animating" : "") + (dragging ? " is-dragging" : "")} id="lensStage" style={{ "--pos": position + "%" } as CSSProperties}>
         <div className="lens-layer lens-layer-base">
           <div className="lens-tag-row">
             <span className="lens-tag">体面原话</span>
@@ -89,7 +89,7 @@ export function Lens() {
           </div>
         </div>
         <input type="range" min="0" max="100" value={position} className="lens-range-input" id="lensRange" aria-label="拖动调节红笔透视比例" onChange={event => { setPosition(Number(event.target.value)); setAnimated(false); }} onPointerDown={() => setDragging(true)} onPointerUp={() => setDragging(false)} onPointerCancel={() => setDragging(false)} onLostPointerCapture={() => setDragging(false)} />
-      </div>
+      </div></div>
       <div className="lens-presets reveal">
         <button type="button" className={"lens-preset-btn" + (Math.abs(position - 6) <= 10 ? " is-active" : "")} data-lens-jump="6" onClick={() => { setPosition(6); setAnimated(true); }}>看原话</button>
         <button type="button" className={"lens-preset-btn" + (Math.abs(position - 52) <= 10 ? " is-active" : "")} data-lens-jump="52" onClick={() => { setPosition(52); setAnimated(true); }}>半透视</button>

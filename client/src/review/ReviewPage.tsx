@@ -253,15 +253,14 @@ export function ReviewPage() {
 
   function focusIssue(id: string, from: 'paper' | 'left' | 'chat' | 'link') {
     const mobile = stacked();
-    const closing = from === 'left' && active === id;
     setActive(current => from === 'left' && current === id ? '' : id);
     if (from === 'chat' && narrow()) setRight(false);
     if (mobile) {
       if (from === 'paper') {
         setLeft(false);
         scrollToNode('acc-' + id);
-      } else if (!closing) {
-        if (from !== 'left') setLeft(true);
+      } else if (from === 'chat' || from === 'link') {
+        setLeft(true);
         scrollToNode('quote-' + id, 'center');
       }
       return;
