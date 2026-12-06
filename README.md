@@ -30,12 +30,14 @@ npm run dev
 | `LLM_API_KEY` | 同一供应商的 API Key |
 | `LLM_MODEL` | 文本分析和追问的模型 ID |
 | `LLM_VISION_MODEL` | 截图分析使用的视觉模型 ID，需支持 `image_url` 图片输入 |
-| `LLM_DISABLE_THINKING` | 默认 false。已确认模型兼容 `enable_thinking` 时可设置 true |
+| `LLM_DISABLE_THINKING` | 默认 `false`。设为 `true` 时，DeepSeek 使用 `thinking: { type: 'disabled' }`，其他模型沿用 `enable_thinking: false` |
 | `LLM_MAX_INPUT_CHARS` | 默认 5000，最多 24000。在线模型只审阅截取范围，纸面保留完整原文 |
 | `LLM_VISION_TIMEOUT_MS` | 截图模型超时，默认 20000，最大 120000 毫秒 |
 | `ZHIHU_ACCESS_SECRET` | 可选。展开「知乎一线经验」才按白名单话题检索，首屏无需等待 |
 
-国内接入可先在百炼控制台确认同一地域和业务空间可用的模型，然后设置 `LLM_API_BASE_URL=https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`，`LLM_MODEL=qwen-flash`（或 `qwen-plus`），`LLM_VISION_MODEL=qwen3-vl-plus`。在确认两个模型都兼容参数后设 `LLM_DISABLE_THINKING=true`，再用实际图片做一次联调。
+接入 DeepSeek 官方 API 时，设置 `LLM_API_BASE_URL=https://api.deepseek.com`，将 `LLM_MODEL` 和 `LLM_VISION_MODEL` 都设为 `deepseek-flash`，并在托管平台填写对应的 `LLM_API_KEY`。官方基地址带 `/v1` 时也会归一到 `/chat/completions`。如需关闭思考，设 `LLM_DISABLE_THINKING=true`。
+
+接入百炼时，可先在控制台确认同一地域和业务空间可用的模型，再设置 `LLM_API_BASE_URL=https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`，`LLM_MODEL=qwen-flash`（或 `qwen-plus`），`LLM_VISION_MODEL=qwen3-vl-plus`。在确认两个模型都兼容参数后设 `LLM_DISABLE_THINKING=true`，再用实际图片做一次联调。
 
 更新配置后重启服务。文本与追问的模型请求超时为 30 秒。文本分析和截图最多生成 1600 token，追问最多 800 token，只向模型带入稿件摘要、当前条目和最近四轮对话。上传、拖入或粘贴过大的 PNG/JPG 时，浏览器将其缩到长边 1600 像素以内并以 JPEG 质量 0.85 编码。接口接受 5 MB 以内的图片，`/api/analyze` 的 JSON 请求体上限为 15 MB。
 

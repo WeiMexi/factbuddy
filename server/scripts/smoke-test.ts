@@ -106,6 +106,57 @@ test('image validation, image_url forwarding, transcription and quote validation
   assert.equal((offline.json() as { code: string }).code, 'vision_not_configured');
 });
 
+test('DeepSeek official URL variants route text and Base64 images with thinking disabled', async () => {
+  const image = { mimeType: 'image/png' as const, base64: png };
+  for (const base of ['https://api.deepseek.com', 'https://api.deepseek.com/v1', 'https://api.deepseek.com/v1/chat/completions/']) {
+    const requests: Array<{ model: string; thinking: unknown; enable_thinking?: unknown; messages: Array<{ content: unknown }> }> = [];
+    const model = new OptionalLlm('test-key', base, 'deepseek-flash', async (url, options) => {
+      assert.equal(String(url), 'https://api.deepseek.com/chat/completions');
+      requests.push(JSON.parse(String(options?.body)));
+      return Response.json({ choices: [{ message: { content: '{}' } }] });
+    }, 'deepseek-flash', true);
+    const input = { rawText };
+    const options = { timeout: 1000, maxTokens: 512 };
+    await model.json('分析', input, options);
+    await model.json('分析图片', input, { ...options, image });
+    assert.equal(requests.length, 2);
+    for (const body of requests) {
+      assert.equal(body.model, 'deepseek-flash');
+      assert.deepEqual(body.thinking, { type: 'disabled' });
+      assert.ok(!('enable_thinking' in body));
+    }
+    assert.equal(requests[0].messages[1].content, JSON.stringify(input));
+    assert.deepEqual(requests[1].messages[1].content, [
+      { type: 'text', text: JSON.stringify(input) },
+      { type: 'image_url', image_url: { url: 'data:image/png;base64,' + png } },
+    ]);
+  }
+});
+
+test('thinking controls follow the official host or the model on the outgoing request', async () => {
+  const requests: Array<{ thinking?: unknown; enable_thinking?: unknown }> = [];
+  const fetcher: typeof fetch = async (_url, options) => {
+    requests.push(JSON.parse(String(options?.body)));
+    return Response.json({ choices: [{ message: { content: '{}' } }] });
+  };
+  const options = { timeout: 1000, maxTokens: 512 };
+  const officialHost = new OptionalLlm('test-key', 'https://api.deepseek.com', 'model-alias', fetcher, '', true);
+  const proxy = new OptionalLlm('test-key', 'https://model.test/v1', 'another-model', fetcher, 'DeepSeek-flash', true);
+  const defaultThinking = new OptionalLlm('test-key', 'https://api.deepseek.com', 'deepseek-flash', fetcher, '', false);
+  await officialHost.json('分析', { rawText }, options);
+  await proxy.json('分析', { rawText }, options);
+  await proxy.json('分析图片', {}, { ...options, image: { mimeType: 'image/png', base64: png } });
+  await defaultThinking.json('分析', { rawText }, options);
+  assert.equal(requests.length, 4);
+  assert.deepEqual(requests[0].thinking, { type: 'disabled' });
+  assert.ok(!('enable_thinking' in requests[0]));
+  assert.equal(requests[1].enable_thinking, false);
+  assert.ok(!('thinking' in requests[1]));
+  assert.deepEqual(requests[2].thinking, { type: 'disabled' });
+  assert.ok(!('enable_thinking' in requests[2]));
+  assert.ok(!('thinking' in requests[3]) && !('enable_thinking' in requests[3]));
+});
+
 test('optional OAuth JWT survives a new application instance and rejects tampering', async () => {
   const config = { appId: 'demo', appKey: 'private-config', redirectUri: 'https://factbuddy.test/api/auth/callback', jwtSecret: 'a-test-signing-secret-with-at-least-thirty-two-bytes' };
   const provider: typeof fetch = async url => String(url).endsWith('/access_token')
