@@ -84,7 +84,7 @@ export function VerdictPanel({ doc, left, active, sourceOpen, onToggleSource, on
 }) {
   const scripts = [...doc.issues, ...doc.supplements].flatMap(item => item.script?.trim() ? [item.script.trim()] : []);
   const display = doc.presetKey ? presetDisplay[doc.presetKey] : undefined;
-  return <section id="leftPane" className="left-pane" aria-label="清醒裁决与拆解" {...closed(left)}>
+  return <section id="leftPane" className="left-pane paper-scroll" aria-label="清醒裁决与拆解" {...closed(left)}>
     <div className="left-pane-inner"><div className="verdict-header">
       <div className="verdict-meta"><span className="verdict-eyebrow">清醒裁决</span>
         <span className="risk-badge">{display?.risk ?? (doc.issues.length >= 3 ? '多处需核验' : doc.issues.length ? '需核验' : '待确认')}</span></div>

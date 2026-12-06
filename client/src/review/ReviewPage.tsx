@@ -258,7 +258,8 @@ export function ReviewPage() {
     if (mobile) {
       if (from === 'paper') {
         setLeft(false);
-        scrollToNode('acc-' + id);
+        scrollToNode('quote-' + id);
+        scrollToNode('acc-' + id, 'start');
       } else if (from === 'chat' || from === 'link') {
         setLeft(true);
         scrollToNode('quote-' + id, 'center');
@@ -312,7 +313,7 @@ export function ReviewPage() {
     setLeft(false);
     setActive(item.id);
     if (narrow()) setRight(false);
-    scrollToNode('acc-' + item.id);
+    scrollToNode('acc-' + item.id, stacked() ? 'start' : 'nearest');
     notify('已归档至追问补充');
   }
 

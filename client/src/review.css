@@ -1706,13 +1706,6 @@
     }
 
     @media (max-width: 780px) {
-      .review, .review {
-        overflow: auto;
-      }
-      .review .app-shell {
-        height: auto;
-        min-height: 100vh;
-      }
       .review .top-bar {
         padding: 0 12px;
       }
@@ -1720,24 +1713,52 @@
         display: none;
       }
       .review .workspace {
-        height: auto;
         flex-direction: column;
-        overflow: visible;
       }
       .review .left-pane {
-        width: 100% !important;
-        min-width: 0 !important;
-        max-width: none !important;
+        order: 1;
+        flex: 0 0 min(42%, 21rem);
         height: auto;
         border-right: none;
-        border-bottom: 1px solid var(--border);
+        border-top: 1px solid var(--border);
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+      }
+      .review .workspace .left-pane,
+      .review .workspace.right-open .left-pane {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+      }
+      .review .left-pane-inner {
+        min-width: 0;
+        height: auto;
+      }
+      .review .verdict-header {
+        padding: 14px 18px 12px;
+      }
+      .review .verdict-headline {
+        margin-top: 6px;
+        font-size: 17px;
+      }
+      .review .verdict-action-row {
+        margin-top: 8px;
+      }
+      .review .accordion-list {
+        flex: none;
+        overflow: visible;
+        padding: 0 18px 20px;
       }
       .review .workspace.left-collapsed .left-pane,
       .review .workspace.compose-mode .left-pane {
         display: none;
       }
-      .review .center-pane {
+      .review .center-pane,
+      .review .workspace.right-open .center-pane {
+        min-height: 0;
+        height: auto;
         padding: 18px 12px 40px;
+        overscroll-behavior-y: contain;
       }
       .review .paper-sheet {
         padding: 24px 20px;
