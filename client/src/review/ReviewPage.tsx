@@ -11,6 +11,7 @@ import { loadWorkspace, saveWorkspace, type SavedWorkspace } from './storage';
 const allPresets = presetKeys.map(key => presets[key]);
 const findDocument = (state: SavedWorkspace, id: string) => state.custom.find(doc => doc.id === id) ?? allPresets.find(doc => doc.id === id);
 const narrow = () => window.matchMedia('(max-width: 1119px)').matches;
+const stacked = () => window.matchMedia('(max-width: 780px)').matches;
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function scanDraft(state: unknown): Draft | undefined {
@@ -22,9 +23,9 @@ function scanDraft(state: unknown): Draft | undefined {
   }
 }
 
-function scrollToNode(id: string) {
+function scrollToNode(id: string, block: ScrollLogicalPosition = 'nearest') {
   requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({
-    block: 'nearest', inline: 'nearest', behavior: reduced() ? 'auto' : 'smooth',
+    block, inline: 'nearest', behavior: reduced() ? 'auto' : 'smooth',
   })));
 }
 
@@ -49,7 +50,7 @@ export function ReviewPage() {
   });
   const [incoming] = useState(() => scanDraft(location.state));
   const [draft, setDraft] = useState<Draft | undefined>(incoming);
-  const [left, setLeft] = useState(Boolean(incoming));
+  const [left, setLeft] = useState(() => Boolean(incoming) || stacked());
   const [right, setRight] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [active, setActive] = useState(() => findDocument(workspace, workspace.activeId)?.issues[0]?.id ?? '');
@@ -59,7 +60,7 @@ export function ReviewPage() {
   const [busy, setBusy] = useState(new Set<string>());
   const [scanStep, setScanStep] = useState<number>();
   const input = useRef<HTMLTextAreaElement>(null);
-  const previousLeft = useRef(false);
+  const previousLeft = useRef(stacked());
   const toastTimer = useRef<number>();
   const scanRequest = useRef<AbortController>();
   const scanTimers = useRef<number[]>([]);
@@ -80,7 +81,7 @@ export function ReviewPage() {
       setSources(new Set());
       setRight(false);
       setDraft(undefined);
-      setLeft(false);
+      setLeft(stacked());
     }
   }, [selection]);
   useEffect(() => {
@@ -135,7 +136,7 @@ export function ReviewPage() {
     setSources(new Set());
     setDraft(undefined);
     setDrawer(false);
-    setLeft(false);
+    setLeft(stacked());
     setQuestion('');
     navigate(next.presetKey ? '/app?preset=' + next.presetKey : '/app', { replace: true });
     document.getElementById('centerPane')?.scrollTo({ top: 0 });
@@ -230,7 +231,7 @@ export function ReviewPage() {
         return { ...state, threads, activeId: id, custom: [revised, ...state.custom.filter(item => item.id !== id)] };
       });
       setDraft(undefined);
-      setLeft(false);
+      setLeft(stacked());
       setActive(result.issues[0]?.id ?? '');
       setSources(new Set());
       setQuestion('');
@@ -251,9 +252,21 @@ export function ReviewPage() {
   }
 
   function focusIssue(id: string, from: 'paper' | 'left' | 'chat' | 'link') {
-    setLeft(false);
+    const mobile = stacked();
+    const closing = from === 'left' && active === id;
     setActive(current => from === 'left' && current === id ? '' : id);
     if (from === 'chat' && narrow()) setRight(false);
+    if (mobile) {
+      if (from === 'paper') {
+        setLeft(false);
+        scrollToNode('acc-' + id);
+      } else if (!closing) {
+        if (from !== 'left') setLeft(true);
+        scrollToNode('quote-' + id, 'center');
+      }
+      return;
+    }
+    setLeft(false);
     if (from !== 'paper') scrollToNode('quote-' + id);
     if (from !== 'left') scrollToNode('acc-' + id);
   }
