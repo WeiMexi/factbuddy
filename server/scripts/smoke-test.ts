@@ -109,7 +109,7 @@ test('image validation, image_url forwarding, transcription and quote validation
 test('DeepSeek official URL variants route text and Base64 images with thinking disabled', async () => {
   const image = { mimeType: 'image/png' as const, base64: png };
   for (const base of ['https://api.deepseek.com', 'https://api.deepseek.com/v1', 'https://api.deepseek.com/v1/chat/completions/']) {
-    const requests: Array<{ model: string; thinking: unknown; enable_thinking?: unknown; messages: Array<{ content: unknown }> }> = [];
+    const requests: Array<{ model: string; thinking: unknown; response_format?: unknown; messages: Array<{ content: unknown }> }> = [];
     const model = new OptionalLlm('test-key', base, 'deepseek-flash', async (url, options) => {
       assert.equal(String(url), 'https://api.deepseek.com/chat/completions');
       requests.push(JSON.parse(String(options?.body)));
@@ -126,6 +126,9 @@ test('DeepSeek official URL variants route text and Base64 images with thinking 
       assert.ok(!('enable_thinking' in body));
     }
     assert.equal(requests[0].messages[1].content, JSON.stringify(input));
+    assert.ok(!('response_format' in requests[0]));
+    assert.deepEqual(requests[1].response_format, { type: 'json_object' });
+    assert.match(String(requests[1].messages[0].content), /"rawText":""/);
     assert.deepEqual(requests[1].messages[1].content, [
       { type: 'text', text: JSON.stringify(input) },
       { type: 'image_url', image_url: { url: 'data:image/png;base64,' + png } },
